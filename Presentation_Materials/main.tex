@@ -1,0 +1,1310 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% Overleaf compiler: pdfLaTeX
+% No external images, fonts, or theme files are required.
+% Add "handout" to the document-class options
+% for one PDF page per logical slide.
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{tikz,pgfplots,appendixnumberbeamer}
+
+\usetikzlibrary{arrows.meta,positioning,calc}
+\pgfplotsset{compat=1.18}
+
+\usetheme{Madrid}
+\useoutertheme[subsection=false]{miniframes}
+\usefonttheme{professionalfonts}
+
+\pdfstringdefDisableCommands{\def\translate#1{#1}}
+
+% =========================================================
+% UCLA-inspired theme
+% =========================================================
+
+\definecolor{UCLABlue}{HTML}{005586}
+\definecolor{UCLAGold}{HTML}{FFC72D}
+\definecolor{Ink}{HTML}{253746}
+\definecolor{Muted}{HTML}{596873}
+
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamercolor{structure}{fg=UCLABlue}
+\setbeamercolor{title}{fg=white,bg=UCLABlue}
+\setbeamercolor{frametitle}{fg=white,bg=UCLABlue}
+
+\setbeamercolor{palette primary}{
+  fg=UCLABlue,bg=UCLAGold
+}
+\setbeamercolor{palette secondary}{
+  fg=white,bg=UCLABlue
+}
+\setbeamercolor{palette tertiary}{
+  fg=white,bg=UCLABlue
+}
+
+\setbeamercolor{section in head/foot}{
+  fg=white,bg=UCLABlue
+}
+\setbeamercolor{mini frame}{
+  fg=UCLAGold,bg=UCLABlue
+}
+\setbeamercolor{author in head/foot}{
+  fg=white,bg=UCLABlue
+}
+\setbeamercolor{title in head/foot}{
+  fg=UCLABlue,bg=UCLAGold
+}
+\setbeamercolor{date in head/foot}{
+  fg=white,bg=UCLABlue
+}
+
+\setbeamercolor{block title}{
+  fg=white,bg=UCLABlue
+}
+\setbeamercolor{block body}{
+  fg=Ink,bg=UCLABlue!5
+}
+\setbeamercolor{takeaway}{
+  fg=Ink,bg=UCLAGold!18
+}
+\setbeamercolor{alerted text}{fg=UCLABlue}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\setbeamersize{
+  text margin left=0.60cm,
+  text margin right=0.60cm
+}
+
+\setbeamerfont{frametitle}{
+  size=\large,series=\bfseries
+}
+\setbeamerfont{title}{
+  size=\LARGE,series=\bfseries
+}
+\setbeamerfont{section in head/foot}{
+  size=\scriptsize
+}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[
+    wd=\paperwidth,
+    sep=0.18cm,
+    leftskip=0.42cm
+  ]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}%
+  {\color{UCLAGold}\hrule height 1.5pt}
+}
+
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[
+      wd=.27\paperwidth,
+      ht=2.7ex,
+      dp=1.1ex,
+      center
+    ]{author in head/foot}
+      \scriptsize Haibei Zhao
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[
+      wd=.49\paperwidth,
+      ht=2.7ex,
+      dp=1.1ex,
+      center
+    ]{title in head/foot}
+      \scriptsize FQL and critic errors
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[
+      wd=.24\paperwidth,
+      ht=2.7ex,
+      dp=1.1ex,
+      center
+    ]{date in head/foot}
+      \scriptsize
+      UCLA STATS 219\quad
+      \insertframenumber/\inserttotalframenumber
+    \end{beamercolorbox}%
+  }
+}
+
+% =========================================================
+% Helpers
+% =========================================================
+
+\newcommand{\Source}[1]{%
+  \vfill\par
+  {\scriptsize\color{Muted}#1}
+}
+
+\newcommand{\Takeaway}[1]{%
+  \par\smallskip
+  \begin{beamercolorbox}[
+    sep=.12cm,
+    wd=\linewidth
+  ]{takeaway}
+    \small #1
+  \end{beamercolorbox}
+}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Normal}{\mathcal N}
+\newcommand{\sg}{\operatorname{sg}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+
+\newcommand{\FQLref}{%
+  Park, Li and Levine (ICML 2025),
+  Sec.\ 3 and Algorithm 1
+}
+
+\tikzset{
+  box/.style={
+    draw=UCLABlue,
+    rounded corners=2pt,
+    thick,
+    align=center,
+    minimum height=.85cm,
+    font=\small,
+    inner sep=5pt
+  },
+  teacher/.style={
+    box,
+    fill=UCLABlue!7
+  },
+  student/.style={
+    box,
+    fill=UCLAGold!25
+  },
+  critic/.style={
+    box,
+    fill=black!4
+  },
+  arr/.style={
+    -{Latex[length=2mm]},
+    thick,
+    draw=UCLABlue
+  },
+  grad/.style={
+    -{Latex[length=2mm]},
+    very thick,
+    draw=UCLABlue,
+    dashed
+  },
+  every node/.style={
+    text=Ink
+  }
+}
+
+\pgfplotsset{
+  scoreplot/.style={
+    width=\linewidth,
+    height=4.2cm,
+    axis lines=left,
+    xmin=-1.45,
+    xmax=1.45,
+    ymin=0,
+    ymax=1.28,
+    xtick={-.9,0,.9},
+    ytick={.5,1},
+    xlabel={Action \(a\)},
+    ylabel={Score},
+    label style={font=\small},
+    tick label style={font=\scriptsize},
+    legend style={
+      font=\scriptsize,
+      draw=none,
+      fill=none,
+      at={(.02,.98)},
+      anchor=north west
+    },
+    clip=true,
+    samples=170
+  }
+}
+
+% =========================================================
+% Presentation metadata
+% =========================================================
+
+\title[Critic robustness]{
+  How Sensitive Is FQL\\
+  to Critic Errors?
+}
+
+\subtitle{
+  One-step guidance and
+  best-of-\texorpdfstring{\(N\)}{N}
+  policy extraction
+}
+
+\author{Haibei Zhao \and Lezhi Li}
+\institute{UCLA \quad STATS 219 Final Project}
+\date{}
+
+\begin{document}
+
+% =========================================================
+% MAIN TALK: Haibei
+% Approximately 7--8 minutes.
+% =========================================================
+
+% Slide 1
+\begin{frame}
+  \titlepage
+
+  \vspace{-0.6cm}
+  \centering\small
+
+  Background and research question: Haibei Zhao\\[2pt]
+  Experimental design, results and conclusions: Lezhi Li
+\end{frame}
+
+\section{FQL recap}
+
+% Slide 2
+\begin{frame}{The three components of Flow Q-Learning}
+
+  \small
+  Offline RL learns from recorded transitions
+  \(\mathcal D=\{(s,a,r,s',d)\}\),
+  without new training interactions.
+
+  \begin{center}
+  \begin{tikzpicture}
+
+    \node[
+      teacher,
+      text width=5.2cm,
+      minimum width=5.7cm
+    ] (bc) at (-3.1,1.25) {
+      Flow teacher \(\mu_\theta\)\\
+      Learns the behavior distribution
+    };
+
+    \node[
+      critic,
+      text width=5.2cm,
+      minimum width=5.7cm
+    ] (q) at (3.1,1.25) {
+      Critic \(Q_\phi\)\\
+      Learns long-term action values
+    };
+
+    \node[
+      student,
+      minimum width=5.8cm
+    ] (actor) at (0,-.95) {
+      One-step student \(\mu_\omega(s,z)\)\\
+      Generates an action in one network forward pass
+    };
+
+    \draw[arr]
+      (bc.south)
+      --
+      node[
+        left,
+        font=\scriptsize,
+        align=right
+      ] {
+        Paired\\distillation
+      }
+      (actor.north west);
+
+    \draw[grad]
+      (q.south)
+      --
+      node[
+        right,
+        font=\scriptsize,
+        align=left
+      ] {
+        Action-value\\gradient
+      }
+      (actor.north east);
+
+  \end{tikzpicture}
+  \end{center}
+
+  \Takeaway{
+    The student learns to improve predicted value
+    while staying close to the behavior model.
+  }
+
+  \Source{
+    \FQLref.
+    The three components keep learning throughout training.
+  }
+
+\end{frame}
+
+% Slide 3: two progressive views
+\begin{frame}{
+  The flow teacher generates an action through \(K\) updates
+}
+
+  \begin{center}
+  \begin{tikzpicture}[node distance=.55cm]
+
+    \node[
+      box,
+      minimum width=1.6cm
+    ] (z) {
+      \(x_0=z\)
+    };
+
+    \node[
+      teacher,
+      right=of z,
+      minimum width=1.5cm
+    ] (x1) {
+      \(x_1\)
+    };
+
+    \node[right=of x1] (dots) {
+      \(\cdots\)
+    };
+
+    \node[
+      teacher,
+      right=of dots,
+      minimum width=2cm
+    ] (end) {
+      \(x_K=a_T\)
+    };
+
+    \draw[arr] (z)--(x1);
+    \draw[arr] (x1)--(dots);
+    \draw[arr] (dots)--(end);
+
+    \node[
+      below=.22cm of x1,
+      font=\small
+    ] {
+      Shared velocity network \(v_\theta\)
+    };
+
+  \end{tikzpicture}
+  \end{center}
+
+  \begin{overlayarea}{\linewidth}{3.00cm}
+
+    \only<1>{
+
+      \[
+        x_{k+1}
+        =
+        x_k+\frac1K
+        v_\theta\!\left(s,x_k,\frac{k}{K}\right),
+        \qquad
+        a_T=\mu_\theta(s,z)=x_K
+      \]
+
+      \small
+      \(z\sim\Normal(0,I)\).
+      Here \(t_k=k/K\) is flow time and
+      \(1/K\) is the Euler step size.
+
+      \Takeaway{
+        During generation: \(s,\theta\) stay fixed.
+        Only \(x_k\) and flow time change.
+      }
+
+    }
+
+    \only<2>{
+
+      \small
+      Flow matching fits the velocity rule,
+      with \(z_0\sim\Normal(0,I)\):
+
+      \[
+        \begin{aligned}
+          x_t
+          &=(1-t)z_0+t\,a_{\rm data},
+          \qquad t\sim{\rm Unif}[0,1],
+          \\
+          \mathcal L_{\rm FM}(\theta)
+          &=
+          \E\bigl[
+            \|v_\theta(s,x_t,t)
+            -(a_{\rm data}-z_0)\|^2
+          \bigr].
+        \end{aligned}
+      \]
+
+      \Takeaway{
+        Minimizing this loss updates \(\theta\)
+        at sampled points, without unrolling the ODE.
+      }
+
+    }
+
+  \end{overlayarea}
+
+  \Source{
+    Park et al.\ (2025), Sec.\ 3.
+    Random noise enables multiple actions for a fixed state.
+  }
+
+\end{frame}
+
+% Slide 4: two progressive views
+\begin{frame}{
+  The student combines value maximization with distillation
+}
+
+  \[
+    a_T=\sg[\mu_\theta(s,z)],
+    \qquad
+    a_S=\mu_\omega(s,z)
+  \]
+
+  \small
+  The teacher and student receive the same state
+  and the same noise.
+
+  \[
+    \mathcal L_S(\omega)
+    =
+    \E\!\left[
+      \underbrace{-Q_\phi(s,a_S)}_{
+        \text{Value maximization}
+      }
+      +
+      \underbrace{\alpha\|a_S-a_T\|^2}_{
+        \text{Paired distillation}
+      }
+    \right]
+  \]
+
+  \begin{overlayarea}{\linewidth}{1.35cm}
+
+    \only<1>{
+      \textbf{\color{UCLABlue}Distillation.}
+      The teacher supplies a target for each \((s,z)\).
+      The squared penalty discourages large deviations
+      from that target.
+    }
+
+    \only<2>{
+      \textbf{\color{UCLABlue}Q guidance.}
+      The critic's action gradient passes through
+      \(a_S\) into the student.
+      Minimizing negative Q encourages higher predicted value.
+    }
+
+  \end{overlayarea}
+
+  \Takeaway{
+    During this update: only \(\omega\) changes.
+    Critic parameters and the teacher target stay fixed.
+  }
+
+  \Source{
+    Park et al.\ (2025), Sec.\ 3.
+    \(\sg\): stop-gradient.
+    \(\alpha\): distillation strength.
+  }
+
+\end{frame}
+
+% Slide 5: two progressive views
+\begin{frame}{
+  One-step guidance shortens the Q-gradient path
+}
+
+  \small
+  Directly optimizing a flow actor requires a Q gradient
+  through its solver.
+
+  \begin{center}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+
+    \node[
+      box,
+      minimum width=1cm
+    ] (z) at (0,1.2) {
+      \(z\)
+    };
+
+    \node[
+      teacher,
+      minimum width=5cm
+    ] (ode) at (4,1.2) {
+      \(K\) recursive Euler updates
+    };
+
+    \node[
+      critic,
+      minimum width=1.3cm
+    ] (q) at (8.2,1.2) {
+      \(Q_\phi\)
+    };
+
+    \draw[arr] (z)--(ode);
+    \draw[arr] (ode)--(q);
+
+    \draw[grad]
+      (q.north)
+      -- ++(0,.55)
+      -|
+      node[
+        above,
+        pos=.45,
+        font=\scriptsize
+      ] {
+        Backpropagation through all \(K\) steps
+      }
+      (ode.north);
+
+    \uncover<2->{
+
+      \node[
+        box,
+        minimum width=1cm
+      ] (zs) at (0,-.65) {
+        \(s,z\)
+      };
+
+      \node[
+        student,
+        minimum width=5cm
+      ] (st) at (4,-.65) {
+        One-step student \(\mu_\omega\)
+      };
+
+      \node[
+        critic,
+        minimum width=1.3cm
+      ] (qs) at (8.2,-.65) {
+        \(Q_\phi\)
+      };
+
+      \draw[arr] (zs)--(st);
+      \draw[arr] (st)--(qs);
+
+      \draw[grad]
+        (qs.south)
+        -- ++(0,-.55)
+        -|
+        node[
+          below,
+          pos=.45,
+          font=\scriptsize
+        ] {
+          Backpropagation through the student
+        }
+        (st.south);
+
+    }
+
+  \end{tikzpicture}
+  \end{center}
+
+  \uncover<2->{
+    \Takeaway{
+      FQL still generates teacher targets during training.
+      At deployment, it uses the one-step student.
+    }
+  }
+
+  \Source{
+    Park, Li and Levine (2025),
+    Sec.\ 3, Figures 2--3.
+    \(s\) is fixed in the upper path as well.
+  }
+
+\end{frame}
+
+\section{Motivation}
+
+% Slide 6
+\begin{frame}{
+  Critic error remains a source of policy error
+}
+
+  \begin{enumerate}
+    \item
+      The critic estimates action values from finite offline data.
+    \item
+      Policy extraction uses these estimates
+      to improve or select actions.
+    \item
+      Errors in the estimates can therefore change
+      the extracted policy.
+  \end{enumerate}
+
+  \medskip
+
+  \[
+    \underbrace{\widehat q(s,a)}_{
+      \text{Score used by the policy}
+    }
+    =
+    \underbrace{q_*(s,a)}_{
+      \text{True value}
+    }
+    +
+    \underbrace{e(s,a)}_{
+      \text{Critic error}
+    }
+  \]
+
+  \Takeaway{
+    Our question: how does the policy extraction rule
+    transmit this error into true return?
+  }
+
+  \Source{
+    Motivation: Fujimoto, van Hoof and Meger (ICML 2018).
+    In our one-step study, true value equals
+    expected immediate reward.
+  }
+
+\end{frame}
+
+% Slide 7
+\begin{frame}{
+  Two extraction rules use the same critic differently
+}
+
+  \begin{columns}[T,onlytextwidth]
+
+    \begin{column}{.48\textwidth}
+
+      \textbf{\color{UCLABlue}FQL-style student}
+
+      \[
+        \min_\omega
+        \E\bigl[
+          -\widehat q(s,a_S)
+          +\alpha\|a_S-a_{\rm BC}\|^2
+        \bigr]
+      \]
+
+      \small
+      During training, score gradients change
+      the student parameters.
+
+      \medskip
+
+      At execution, sample one \(z\)
+      and output \(\mu_\omega(s,z)\).
+
+    \end{column}
+
+    \begin{column}{.48\textwidth}
+
+      \textbf{\color{UCLABlue}IFQL-style best-of-\(N\)}
+
+      \[
+        \begin{aligned}
+          a_i
+          &=\mu_\theta(s,z_i),
+          \\
+          i^*
+          &=\argmax_{1\leq i\leq N}
+            \widehat q(s,a_i)
+        \end{aligned}
+      \]
+
+      \small
+      Generate candidates from the BC flow.
+
+      \medskip
+
+      At execution, score the candidates
+      and output \(a_{i^*}\).
+
+    \end{column}
+
+  \end{columns}
+
+  \medskip
+
+  \Takeaway{
+    One mechanism uses action gradients during learning.
+    The other uses candidate rankings during execution.
+  }
+
+  \Source{
+    Extraction rules:
+    Park et al.\ (2025), Sec.\ 3 and Appendix E.2.
+    Our study shares a frozen BC flow and
+    a scoring function across both methods.
+  }
+
+\end{frame}
+
+\section{Research question}
+
+% Slide 8: two progressive views
+\begin{frame}{
+  A local overestimate can reverse candidate rankings
+}
+
+  \begin{columns}[c,onlytextwidth]
+
+    \begin{column}{.55\textwidth}
+
+      \begin{tikzpicture}
+      \begin{axis}[scoreplot]
+
+        \addplot[
+          UCLABlue,
+          very thick,
+          domain=-1.45:1.45
+        ] {
+          0.1
+          +0.9*exp(-(x+0.9)^2/0.08)
+          +0.4*exp(-(x-0.9)^2/0.125)
+        };
+
+        \addlegendentry{True value \(q_*\)}
+
+        \addplot[
+          UCLAGold,
+          very thick,
+          dashed,
+          domain=-1.45:1.45
+        ] {
+          0.1
+          +0.9*exp(-(x+0.9)^2/0.08)
+          +0.4*exp(-(x-0.9)^2/0.125)
+          +0.6*exp(-(x-0.9)^2/0.0072)
+        };
+
+        \addlegendentry{Perturbed score \(\widehat q\)}
+
+        \addplot[
+          only marks,
+          mark=*,
+          mark size=2pt,
+          UCLABlue
+        ] coordinates {
+          (-.9,1.0)
+          (.9,.5)
+        };
+
+      \end{axis}
+      \end{tikzpicture}
+
+    \end{column}
+
+    \begin{column}{.41\textwidth}
+
+      \small
+      Fixed state, two candidate actions:
+
+      \medskip
+
+      \begin{tabular}{lcc}
+        \toprule
+        Action & \(q_*\) & \(\widehat q\)\\
+        \midrule
+        \(-0.9\) & \(1.0\) & \(1.0\)\\
+        \(+0.9\) & \(0.5\) & \(1.1\)\\
+        \bottomrule
+      \end{tabular}
+
+      \medskip
+
+      \uncover<2->{
+        Best-of-\(N\) can select \(+0.9\),
+        even when the candidate set contains
+        the better action.
+      }
+
+    \end{column}
+
+  \end{columns}
+
+  \Takeaway{
+    For selection, the key issue is whether
+    the error reverses the ranking of available candidates.
+  }
+
+  \Source{
+    Teaching illustration from the proposal's
+    analytic reward and a local bump of height \(0.6\).
+    Approximate values, not experimental results.
+  }
+
+\end{frame}
+
+% Slide 9: two progressive views
+\begin{frame}{
+  The student responds to the derivative of critic error
+}
+
+  \begin{columns}[c,onlytextwidth]
+
+    \begin{column}{.48\textwidth}
+
+      \begin{tikzpicture}
+      \begin{axis}[
+        scoreplot,
+        xmin=.65,
+        xmax=1.15,
+        xtick={.7,.9,1.1},
+        ymin=-6.8,
+        ymax=6.8,
+        ytick={-6,0,6},
+        ylabel={Error derivative},
+        legend style={
+          font=\scriptsize,
+          draw=none,
+          at={(.02,.98)},
+          anchor=north west
+        }
+      ]
+
+        \addplot[
+          UCLABlue,
+          very thick,
+          domain=.65:1.15
+        ] {
+          -0.6*(x-0.9)/0.0036
+          *exp(-(x-0.9)^2/0.0072)
+        };
+
+        \addplot[
+          only marks,
+          mark=*,
+          UCLABlue
+        ] coordinates {
+          (.9,0)
+        };
+
+      \end{axis}
+      \end{tikzpicture}
+
+    \end{column}
+
+    \begin{column}{.48\textwidth}
+
+      \[
+        \partial_a\widehat q
+        =
+        \partial_a q_*+\partial_a e
+      \]
+
+      \small
+      For a local error bump centered at \(b_s\):
+
+      \[
+        e(s,b_s)=\delta,
+        \qquad
+        \partial_a e(s,b_s)=0.
+      \]
+
+      The slopes can still be large on either side.
+
+    \end{column}
+
+  \end{columns}
+
+  \uncover<2->{
+    \Takeaway{
+      Student sensitivity depends on error gradients
+      where its actions occur,
+      together with the distillation constraint.
+    }
+  }
+
+  \Source{
+    Analytic derivative of the same illustrative bump.
+    High score error and high gradient error
+    need not occur at the same action.
+  }
+
+\end{frame}
+
+% Slide 10
+\begin{frame}{Our research question}
+
+  \begin{block}{Controlled comparison}
+    With the same BC flow and the same perturbed
+    scoring function, how does each extraction rule's
+    true return change relative to its own zero-error
+    baseline as critic error increases?
+  \end{block}
+
+  \[
+    J_m(\lambda)
+    =
+    \E[q_*(s,a_m^\lambda)],
+    \qquad
+    L_m(\lambda)
+    =
+    J_m(0)-J_m(\lambda)
+  \]
+
+  \small
+
+  \(m\): extraction method.\quad
+  \(\lambda\): perturbation strength,
+  distinct from flow time \(t\).
+  \(L_m>0\) indicates a loss,
+  and \(L_m<0\) indicates a gain.
+
+  \medskip
+
+  We examine candidate ranking errors and student
+  action shifts to explain changes in return.
+
+  \Takeaway{
+    Report both absolute return \(J_m\)
+    and degradation \(L_m\).
+    A smaller drop can coexist with a lower final return.
+  }
+
+  \Source{
+    Project proposal, Sections 2 and 5.
+    The controlled study isolates extraction
+    with known true rewards.
+  }
+
+\end{frame}
+
+% Slide 11
+\begin{frame}{Conditional hypotheses}
+
+  \begin{block}{
+    H1: errors that reverse rankings but weakly affect local gradients
+  }
+    If candidates hit an overestimated region and their
+    rankings reverse, while error gradients remain weak
+    near common student outputs, best-of-\(N\) may lose
+    more return relative to its own baseline.
+  \end{block}
+
+  \begin{block}{
+    H2: smooth errors that change gradients near student outputs
+  }
+    Smooth random errors can also reduce return when
+    critic gradients steer student outputs toward
+    lower true values.
+    The ordering of sensitivities may reverse.
+  \end{block}
+
+  \Takeaway{
+    Distillation strength and error geometry both matter.
+    The hypotheses do not specify a universal winner.
+  }
+
+  \Source{
+    Project proposal, Section 2.
+    These are hypotheses to test, not observed findings.
+  }
+
+\end{frame}
+
+% Slide 12
+\section{Experiment}
+\begin{frame}[t,shrink=8]{Experimental Design}
+  \small
+  \setbeamerfont{block title}{size=\small}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.29\textwidth}
+      \begin{block}{Controlled Environment}
+        Single-step decision
+
+        \smallskip
+        Three discrete states
+
+        \smallskip
+        \(a\in[-2,2]\)
+
+        \smallskip
+        Known true reward
+        \[
+          q_*(s,a)=r(s,a)
+        \]
+        {\scriptsize \(b_s\) is the suboptimal peak.}
+      \end{block}
+    \end{column}
+    \begin{column}{.36\textwidth}
+      \begin{block}{Critic Perturbations}
+        \(\widehat q=q_*+e\)\hfill Clean: \(e=0\)
+
+        \smallskip
+        \textbf{Local overestimation}
+        
+        \(e(s,a)=\delta\exp[-(a-b_s)^2/(2w^2)]\)
+
+        \smallskip
+        \begin{tikzpicture}[x=.90cm,y=.60cm,baseline]
+          \draw[Muted!55] (0,0) -- (4.8,0);
+          \draw[UCLABlue,thick,samples=90,domain=0:4.8]
+            plot (\x,{exp(-((\x-3.15)/.40)^2)});
+        \end{tikzpicture}
+
+        \smallskip
+        \textbf{Smooth random error}
+        
+        {\scriptsize
+        \(e(s,a)=\frac{\sigma}{\sqrt M}\sum_{j=1}^M
+          [u_{sj}\cos(\omega_{sj}a)+v_{sj}\sin(\omega_{sj}a)]\)}
+
+        \smallskip
+        \begin{tikzpicture}[x=.90cm,y=.32cm,baseline]
+          \draw[Muted!55,dashed] (0,0) -- (4.8,0);
+          \draw[UCLABlue,thick,samples=90,domain=0:4.8]
+            plot (\x,{sin(128*\x)+.24*sin(203*\x)});
+        \end{tikzpicture}
+
+        {\scriptsize Schematic curves. \(w=.06,\ M=64,\ \ell=.20\).}
+      \end{block}
+    \end{column}
+    \begin{column}{.29\textwidth}
+      \begin{block}{Policy Extraction}
+        \centering
+        \begin{tikzpicture}[
+          tier/.style={box,font=\scriptsize,inner sep=3pt,minimum height=.75cm}
+        ]
+          \node[tier,fill=UCLABlue!9,minimum width=3.44cm] (bc) at (0,0)
+            {Shared frozen BC flow\\and shared critic score};
+          \node[tier,fill=UCLAGold!25,minimum width=1.52cm] (fql) at (-.91,-1.43)
+            {\textbf{FQL}\\Train with \(\widehat q\)\\\(\alpha=1\)};
+          \node[tier,fill=UCLABlue!9,minimum width=1.52cm] (ifql) at (.91,-1.43)
+            {\textbf{IFQL}\\Rank with \(\widehat q\)\\\(N=32\)};
+          \node[tier,fill=UCLABlue!9,minimum width=3.44cm] (eval) at (0,-2.96)
+            {Evaluate with true \(q_*\)};
+          \coordinate (split) at (0,-.70);
+          \coordinate (join) at (0,-2.24);
+          \draw[thick,UCLABlue] (bc.south) -- (split);
+          \draw[arr] (split) -| (fql.north);
+          \draw[arr] (split) -| (ifql.north);
+          \draw[thick,UCLABlue] (fql.south) |- (join);
+          \draw[thick,UCLABlue] (ifql.south) |- (join);
+          \draw[arr] (join) -- (eval.north);
+        \end{tikzpicture}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \Takeaway{20 seeds \(\rightarrow\) 3 states per seed \(\rightarrow\)
+    2,000 evaluation groups per state. Reuse groups across critic conditions.}
+\end{frame}
+
+\appendix so they count as main slides.
+% =========================================================
+
+
+\appendix
+\section{Backup}
+
+% =========================================================
+% Backup 1
+% =========================================================
+
+\begin{frame}{
+  Backup: critic learning in the original FQL algorithm
+}
+
+  \[
+    a'=\mu_\omega(s',z'),
+    \qquad
+    y=r+\gamma(1-d)Q_{\bar\phi}(s',a'),
+  \]
+
+  \[
+    \min_\phi
+    \E_{\mathcal D}
+    \bigl[
+      (Q_\phi(s,a_{\rm data})-\sg[y])^2
+    \bigr].
+  \]
+
+  \small
+
+  \begin{itemize}
+    \item
+      \(d=1\) marks a terminal transition.
+    \item
+      The target critic \(Q_{\bar\phi}\)
+      slowly tracks the critic.
+    \item
+      Original FQL updates critic, flow teacher
+      and student throughout training.
+    \item
+      Our controlled study freezes the teacher and
+      supplies \(\widehat q=q_*+e\),
+      so it can isolate extraction sensitivity.
+  \end{itemize}
+
+  \Source{
+    \FQLref.
+    Simplified single-critic notation.
+  }
+
+\end{frame}
+
+% =========================================================
+% Backup 2
+% =========================================================
+
+\begin{frame}{
+  Backup: the gradient that updates the student
+}
+
+  \[
+    a=\mu_\omega(s,z),
+    \qquad
+    b=\sg[\mu_\theta(s,z)].
+  \]
+
+  \[
+    \nabla_\omega\mathcal L_S
+    =
+    \E\!\left[
+      J_\omega^\top
+      \left(
+        -\nabla_a\widehat q(s,a)
+        +2\alpha(a-b)
+      \right)
+    \right],
+    \qquad
+    J_\omega=\frac{\partial a}{\partial\omega}.
+  \]
+
+  \small
+
+  \begin{itemize}
+    \item
+      \(\nabla_a\widehat q
+      =\nabla_a q_*+\nabla_a e\)
+      contains the error gradient.
+    \item
+      \(2\alpha(a-b)\) penalizes deviation
+      from the paired teacher output.
+    \item
+      The action-space signal passes through
+      the student Jacobian.
+      It is not an independent free update
+      of every output action.
+  \end{itemize}
+
+  \Takeaway{
+    A constant score offset has zero action gradient
+    and preserves candidate rankings.
+  }
+
+  \Source{
+    Chain rule applied to the project actor objective.
+    Parameters of the scorer and teacher stay fixed
+    during this update.
+  }
+
+\end{frame}
+
+% =========================================================
+% Backup 3
+% =========================================================
+
+\begin{frame}{
+  Backup: a prediction for fixed best-of-\(N\) candidates
+}
+
+  \small
+
+  Fix a candidate set and write its scores as
+  \(q_i+\lambda h_i\),
+  with \(q_i=q_*(s,a_i)\) and \(\lambda\geq0\).
+
+  Let \(i\) win at \(\lambda_1\)
+  and \(j\) at \(\lambda_2>\lambda_1\).
+  Optimality gives
+
+  \[
+    q_i+\lambda_1h_i
+    \geq
+    q_j+\lambda_1h_j,
+    \qquad
+    q_j+\lambda_2h_j
+    \geq
+    q_i+\lambda_2h_i.
+  \]
+
+  Hence
+
+  \[
+    \lambda_1(h_j-h_i)
+    \leq
+    q_i-q_j
+    \leq
+    \lambda_2(h_j-h_i).
+  \]
+
+  These inequalities imply \(h_j-h_i\geq0\),
+  then \(q_i-q_j\geq0\).
+
+  \Takeaway{
+    For fixed candidates and a fixed error direction,
+    selected true value is nonincreasing
+    in perturbation strength.
+  }
+
+  \Source{
+    Project proposition.
+    Assumes exact argmax with a consistent tie rule.
+    It does not imply monotonicity for a retrained student.
+  }
+
+\end{frame}
+
+% =========================================================
+% Backup 4
+% =========================================================
+
+\begin{frame}{References}
+
+  \small
+
+  \begin{thebibliography}{9}
+
+    \bibitem{fql}
+      S. Park, Q. Li and S. Levine.
+      \newblock
+      \emph{Flow Q-Learning}.
+      ICML, 2025.
+      \newblock
+      \href{
+        https://proceedings.mlr.press/v267/park25f.html
+      }{
+        PMLR 267:48104--48127
+      }.
+
+    \bibitem{td3}
+      S. Fujimoto, H. van Hoof and D. Meger.
+      \newblock
+      \emph{Addressing Function Approximation Error
+      in Actor-Critic Methods}.
+      ICML, 2018.
+      \newblock
+      \href{
+        https://proceedings.mlr.press/v80/fujimoto18a.html
+      }{
+        PMLR 80:1587--1596
+      }.
+
+    \bibitem{proposal}
+      H. Zhao and L. Li.
+      \newblock
+      \emph{
+        How Sensitive Is FQL's One-Step Guidance
+        to Critic Errors?
+        A Controlled Comparison
+        with Best-of-\(N\) Sampling
+      }.
+      STATS 219 project proposal, 2026.
+
+  \end{thebibliography}
+
+\end{frame}
+
+\end{document}
