@@ -1,0 +1,13 @@
+family,strength,alpha,steps,seeds,objective_improved,return_decreased,objective_improved_return_decreased,objective_improved_return_increased
+local,0,0,6000,20,20,0,0,20
+local,0,0,12000,20,20,0,0,20
+local,0,1,6000,20,20,0,0,20
+local,0,1,12000,20,20,0,0,20
+local,0.6,0,6000,20,20,2,2,18
+local,0.6,0,12000,20,20,3,3,17
+local,0.6,1,6000,20,19,0,0,19
+local,0.6,1,12000,20,20,0,0,20
+smooth,0.3,0,6000,20,20,0,0,20
+smooth,0.3,0,12000,20,20,0,0,20
+smooth,0.3,1,6000,20,20,2,2,18
+smooth,0.3,1,12000,20,20,1,1,19

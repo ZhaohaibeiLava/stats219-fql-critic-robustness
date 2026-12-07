@@ -1,0 +1,38 @@
+{
+  "independently_checked_estimates": 5280,
+  "seed_rows": 6400,
+  "sources": [
+    {
+      "path": "results/actor_budget/summary/per_seed.csv",
+      "sha256": "adf00443595bd2b7f0d7a4a6edd9dbef48be837e8ea40eee61d0d17a6962e42a"
+    },
+    {
+      "path": "results/actor_budget/summary/intervals.csv",
+      "sha256": "6af75e46a433c70edd72b1e12974b60d990f1a90488aa14e8ba01d36eb0098eb"
+    },
+    {
+      "path": "results/actor_budget/summary/penalty_contrasts.csv",
+      "sha256": "bc8c485535446f648127517e2bc7700eb5910838b21f79c69bce44dd84b47b6b"
+    },
+    {
+      "path": "results/actor_budget/summary/penalty_contrasts_per_seed.csv",
+      "sha256": "8978922274c88bda49cd38825b5f30224c3afbcf20496fd0d401284f155bb4ee"
+    },
+    {
+      "path": "results/actor_budget/summary/training_change_counts.csv",
+      "sha256": "a4439d470ddaade2ce7d299d3b6c20edbb22e8dacbc21edc4cca454161c5a6ef"
+    },
+    {
+      "path": "results/actor_budget/summary/numerical_checks.csv",
+      "sha256": "a04d4e00a1d01a6b8e5a92e61054cd3b01eeb3048bf45ee1b9c599243c1b49b5"
+    },
+    {
+      "path": "results/actor_budget/summary/unpenalized_capacity_witness.csv",
+      "sha256": "5d37edb79451dd50e46313aea7147dbb5da47af7c9344e5dd5f54c424bf71730"
+    },
+    {
+      "path": "results/actor_budget/summary/audit.json",
+      "sha256": "d7253a937b2a076bfcdc393b8d37a2c92cf45adf1ed4909837c65cc70f084234"
+    }
+  ]
+}

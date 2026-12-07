@@ -1,0 +1,167 @@
+{
+  "study": {
+    "alphas": [
+      0.0,
+      1.0
+    ],
+    "checkpoints": [
+      0,
+      300,
+      1200,
+      6000,
+      12000
+    ],
+    "long_conditions": [
+      [
+        "local",
+        0.0
+      ],
+      [
+        "local",
+        0.6
+      ],
+      [
+        "smooth",
+        0.3
+      ]
+    ],
+    "baseline_steps": 1200,
+    "reference_tie_tolerance": 1e-08
+  },
+  "training": {
+    "flow_steps": 6000,
+    "distill_steps": 2500,
+    "guided_steps": 1200,
+    "groups": 2000,
+    "batch": 128,
+    "hidden": 64,
+    "lr": 0.001,
+    "euler": 20
+  },
+  "conditions": [
+    [
+      "local",
+      0,
+      1.0,
+      1
+    ],
+    [
+      "local",
+      0.2,
+      1.0,
+      1
+    ],
+    [
+      "local",
+      0.4,
+      1.0,
+      1
+    ],
+    [
+      "local",
+      0.5,
+      1.0,
+      1
+    ],
+    [
+      "local",
+      0.6,
+      1.0,
+      1
+    ],
+    [
+      "local",
+      0.8,
+      1.0,
+      1
+    ],
+    [
+      "local",
+      1.0,
+      1.0,
+      1
+    ],
+    [
+      "smooth",
+      0.05,
+      1.0,
+      1
+    ],
+    [
+      "smooth",
+      0.1,
+      1.0,
+      1
+    ],
+    [
+      "smooth",
+      0.2,
+      1.0,
+      1
+    ],
+    [
+      "smooth",
+      0.3,
+      1.0,
+      1
+    ],
+    [
+      "smooth",
+      0.45,
+      1.0,
+      1
+    ],
+    [
+      "smooth",
+      0.6,
+      1.0,
+      1
+    ]
+  ],
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010,
+    1011,
+    1012,
+    1013,
+    1014,
+    1015,
+    1016,
+    1017,
+    1018,
+    1019,
+    1020
+  ],
+  "source_run": "outputs/extraction_v1",
+  "source_manifest_sha256": "e6435f36757595a8171fa0b4020efe16182750c23609444670530e25862fc73b",
+  "code_sha256": {
+    "actor_budget_config.py": "03db4997f8f75be1e985e77c8d7384722fddc38e71b982b124357be4c0bb7f24",
+    "config.py": "0aaf477656b3f92d405f3733cb4f40ae0b544ad3d821db4ea555bda293e21be4",
+    "src/actor_budget.py": "9afd355370e62d4499c671d6f6bd699ed9d8c8ad576de27a492bbb9427508b15",
+    "src/fql.py": "1a017558c3abbb50c30d9e655832ef74ee806ddfbb499ee10167f5b3073e7b85",
+    "src/bc_flow.py": "b06aff3db78cafb9339952ed8883fab76d4fec1b3b6ca7f09780890493f43fb6",
+    "src/critic.py": "f6275fa02e19c1d0a46622383b643710f05fbd32dc39886ceea2bc82c276babd",
+    "src/extraction.py": "e173c5e8ea85291112b6381c9b009aa96df670a85d9db5b82e382bbd8dd54461",
+    "src/environment.py": "1e4704ce02c4f06cf49aa6bafb2b6aa09056a0d45fc1245db332970adfbaea9c",
+    "scripts/run_actor_budget.py": "010a56299cdbd249594a2b6aaa690c745db1728db228f062c8016691d1a13227"
+  },
+  "numerical": {
+    "objective_tolerance": 1e-06,
+    "min_grid": 4097,
+    "max_grid": 131073,
+    "resolution_factor": 2
+  },
+  "torch": "2.10.0",
+  "numpy": "2.4.4",
+  "python": "3.12.13",
+  "bootstrap_seed": 2026,
+  "resamples": 10000
+}

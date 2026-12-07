@@ -1,0 +1,12 @@
+{
+  "seeds": 20,
+  "condition_penalty_archives": 520,
+  "checkpoints": 1400,
+  "exact_penalized_replays": 260,
+  "seed_rows": 6400,
+  "intervals": 5120,
+  "contrast_intervals": 160,
+  "max_reference_certificate": 2.4690372081115397e-07,
+  "max_mean_true_resolution_change": 3.275517451717391e-08,
+  "max_unpenalized_witness_gap": 2.8110846983508964e-13
+}

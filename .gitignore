@@ -14,10 +14,12 @@ __pycache__/
 /Presentation_Materials/results/
 
 /output/*
+!/output/Stats219_Final_Report_Overleaf.zip
 !/output/pdf/
 /output/pdf/*
 !/output/pdf/Stats219_FQL_Implementation_Guide.pdf
 !/output/pdf/Stats219_Final_Report_Draft.pdf
+!/output/pdf/Stats219_Final_Report.pdf
 
 # Retain one copy of the published results and report figures.
 /outputs/*
@@ -72,3 +74,23 @@ __pycache__/
 /outputs/extraction_v1/figures/extraction/*
 !/outputs/extraction_v1/figures/extraction/*.pdf
 /report/figures/*.png
+
+# Student penalty/budget follow-up: summaries and selected figures.
+!/outputs/actor_budget_v1/
+/outputs/actor_budget_v1/*
+!/outputs/actor_budget_v1/results/
+!/outputs/actor_budget_v1/figures/
+/outputs/actor_budget_v1/results/*
+!/outputs/actor_budget_v1/results/actor_budget/
+/outputs/actor_budget_v1/results/actor_budget/*
+!/outputs/actor_budget_v1/results/actor_budget/config.json
+!/outputs/actor_budget_v1/results/actor_budget/summary/
+/outputs/actor_budget_v1/results/actor_budget/summary/*
+!/outputs/actor_budget_v1/results/actor_budget/summary/*.csv
+!/outputs/actor_budget_v1/results/actor_budget/summary/*.json
+/outputs/actor_budget_v1/figures/*
+!/outputs/actor_budget_v1/figures/actor_budget/
+/outputs/actor_budget_v1/figures/actor_budget/*
+!/outputs/actor_budget_v1/figures/actor_budget/*.pdf
+!/outputs/actor_budget_v1/figures/actor_budget/budget_trajectories.png
+!/outputs/actor_budget_v1/figures/actor_budget/solver_penalty_controls.png
