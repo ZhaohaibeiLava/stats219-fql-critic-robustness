@@ -28,3 +28,12 @@ class Training:
     hidden: int = 64
     lr: float = .001
     euler: int = 20
+
+
+@dataclass(frozen=True)
+class Extraction:
+    """Numerical settings for the approved objective-matched extension."""
+    objective_tolerance: float = 1e-6
+    min_grid: int = 4097
+    max_grid: int = 131073
+    resolution_factor: int = 2

@@ -1,0 +1,30 @@
+{
+  "checked_intervals": 1848,
+  "seed_rows": 4480,
+  "sources": [
+    {
+      "path": "outputs/extraction_v1/results/extraction/summary/per_seed.csv",
+      "sha256": "c259298a3ca2acfbe08791e5d173f0f0d522c15b5e966bc810c8e6a84912b404"
+    },
+    {
+      "path": "outputs/extraction_v1/results/extraction/summary/intervals.csv",
+      "sha256": "2445784ddac1ff6f7e189c5e2baf1b0a96ee77fd7b7cf6f609f8f1feb7bd3a22"
+    },
+    {
+      "path": "outputs/extraction_v1/results/extraction/summary/contrasts.csv",
+      "sha256": "cca8fe79af13553c421af83a19c6bd99146bfb483e6f2e2272ec2d05e47ef125"
+    },
+    {
+      "path": "outputs/extraction_v1/results/extraction/summary/contrasts_per_seed.csv",
+      "sha256": "cc60d0bccd85dfc5a3eafcd492296a7af591aa5b00e25d41fa45c3f2f25b0104"
+    },
+    {
+      "path": "outputs/extraction_v1/results/extraction/summary/numerical_checks.csv",
+      "sha256": "dc84a137f84b44a80de540a790a9785f404fb0ae90f47d858c6f1618225f83a7"
+    },
+    {
+      "path": "outputs/extraction_v1/results/extraction/summary/audit.json",
+      "sha256": "a5472e3dfba07d47f9423f2938fc22f4bbd38bcd93ad18e3666a2a30a86684b7"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "source_commit": "b22e53511c0cfa0834d4315fc3f7b67fc0a5b305",
+  "formal_seed_rows": 280,
+  "formal_intervals": 280,
+  "supplement_seed_rows": 560,
+  "supplement_intervals": 560,
+  "checks": [
+    "complete seeds 1001 to 1020 for each condition",
+    "all summary means and paired percentile intervals recomputed",
+    "own-baseline drops and paired differences verified",
+    "candidate ranking and fixed coverage identities verified"
+  ],
+  "scope": "Committed seed summaries only. No model training or raw-array reproduction.",
+  "sources": [
+    {
+      "path": "outputs/results/formal/summary/per_seed.csv",
+      "sha256": "d24105725910decfd654d720709ad4d94041cd0e25a81113144e253b9403f566"
+    },
+    {
+      "path": "outputs/results/formal/summary/intervals.csv",
+      "sha256": "0666a527e79f46e8ffbb7c0e5bb68cc18373fae7071bcf73ec1fedd3d740762d"
+    },
+    {
+      "path": "outputs/results/supplement/summary/per_seed.csv",
+      "sha256": "be75aa355fdcde3251c11ddd27b539e6661ed689ac3428b08491a7432eb60524"
+    },
+    {
+      "path": "outputs/results/supplement/summary/intervals.csv",
+      "sha256": "6393f2eb4ff6aa69de41f774b3598db69399f9bbe0043c543cee62af071bf454"
+    }
+  ]
+}

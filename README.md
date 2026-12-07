@@ -27,3 +27,19 @@ The repository includes the formal and supplemental run configurations, per-seed
 The presentation source and [results summary](Presentation_Materials/results_summary.md) are in `Presentation_Materials/`. Run `conda run -n stats-219 python -m scripts.plot_presentation` to regenerate the two slide-specific figures from the archived formal interval table.
 
 The existing environment plot entry supports `conda run -n stats-219 python -m scripts.plot_environment --seed 0 --output-dir outputs/stage_a`. See [implementation plan](docs/implementation_plan.md) for interfaces, [progress](docs/progress.md) for verification, and [experiment report](experiment_report.md) for results.
+
+## Objective-matched extraction controls
+
+The December 6 extension adds regularized best-of-N and a continuous numerical reference while preserving the original training code. It tests whether teacher regularization explains the observed local stability, and measures how closely the learned actor optimizes the same objective. See the [design](docs/extraction_extension.md), [completed results](docs/extraction_results.md), and [report source](report/main.tex).
+
+```sh
+conda run -n stats-219 python -m scripts.run_experiment formal --output outputs/extraction_v1
+conda run -n stats-219 python -m scripts.analyze_results formal --output outputs/extraction_v1
+conda run -n stats-219 python -m scripts.check_results formal --output outputs/extraction_v1
+conda run -n stats-219 python -m scripts.run_extraction --output outputs/extraction_v1
+conda run -n stats-219 python -m scripts.analyze_extraction --output outputs/extraction_v1
+conda run -n stats-219 python report/build_assets.py
+conda run -n stats-219 python report/build_extension_assets.py
+```
+
+Both original rules are regenerated within this new paired cohort. The committed historical results are preserved. Runtime differences and baseline replication checks are documented with the extension. Full raw arrays and checkpoints remain generated artifacts; summaries, numerical checks, and report figures are retained for review.

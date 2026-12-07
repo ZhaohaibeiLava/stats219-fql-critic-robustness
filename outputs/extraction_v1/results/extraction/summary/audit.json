@@ -1,0 +1,10 @@
+{
+  "seeds": 20,
+  "condition_archives": 260,
+  "seed_rows": 4480,
+  "intervals": 1792,
+  "max_objective_certificate": 2.4690372081115397e-07,
+  "max_objective_resolution_change": 4.861208210971135e-08,
+  "max_mean_true_resolution_change": 2.802070973812835e-08,
+  "precision_selection_changes": 25
+}

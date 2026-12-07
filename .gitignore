@@ -17,6 +17,7 @@ __pycache__/
 !/output/pdf/
 /output/pdf/*
 !/output/pdf/Stats219_FQL_Implementation_Guide.pdf
+!/output/pdf/Stats219_Final_Report_Draft.pdf
 
 # Retain one copy of the published results and report figures.
 /outputs/*
@@ -49,3 +50,25 @@ __pycache__/
 
 # The two runs share identical mode-mass data.
 /outputs/results/supplement/summary/mode_mass.csv
+
+# Retain extension summaries and vector figures; regenerate raw arrays/weights.
+!/outputs/extraction_v1/
+/outputs/extraction_v1/*
+!/outputs/extraction_v1/results/
+!/outputs/extraction_v1/figures/
+/outputs/extraction_v1/results/*
+!/outputs/extraction_v1/results/formal/
+!/outputs/extraction_v1/results/extraction/
+/outputs/extraction_v1/results/*/*
+!/outputs/extraction_v1/results/formal/config.json
+!/outputs/extraction_v1/results/extraction/config.json
+!/outputs/extraction_v1/results/formal/summary/
+!/outputs/extraction_v1/results/extraction/summary/
+/outputs/extraction_v1/results/*/summary/*
+!/outputs/extraction_v1/results/*/summary/*.csv
+!/outputs/extraction_v1/results/extraction/summary/audit.json
+/outputs/extraction_v1/figures/*
+!/outputs/extraction_v1/figures/extraction/
+/outputs/extraction_v1/figures/extraction/*
+!/outputs/extraction_v1/figures/extraction/*.pdf
+/report/figures/*.png
