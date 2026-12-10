@@ -1,51 +1,52 @@
 # Final report
 
-Rewritten on December 7, 2026 after discussion with Haibei. The report studies how explicit teacher regularization and actor training budget affect flow-based policy extraction performance and sensitivity to critic error. It presents a paired extraction-rule-by-penalty comparison, training trajectories, and the distinction between actual perturbed return and a drop from a clean baseline. These are controlled empirical contributions, not a new RL algorithm or a complete FQL/IFQL benchmark.
+Rewritten on December 9, 2026 after discussion with Haibei. The report connects objective preference, local optimization, and true return in flow-based policy extraction under critic error. Its three empirical contributions are objective-aligned penalty controls and a mode-distance prediction, local mechanism controls (A), and a boundary test with frozen fitted critics (C). This is a controlled scalar-bandit study, not a new algorithm or a complete FQL/IFQL benchmark.
 
-The official NeurIPS 2025 preprint style is retained, with its original fonts and margins and a course-specific first-page notice. Main text occupies five pages. References begin on page six and are excluded from the course limit. Figures are vector PDFs with text sized for the report width.
+The official NeurIPS 2025 preprint style is unchanged. The PDF has five body pages and one reference page, with the original style's fonts and margins. Three report-sized vector figures use muted blue, gray and gold.
 
 ## Read or use Overleaf
 
-The primary PDF is `output/pdf/Stats219_Final_Report.pdf` in the repository. The previous `Stats219_Final_Report_Draft.pdf` path is updated to the same bytes for compatibility.
+The primary export is `output/pdf/Stats219_Final_Report.pdf`. The compatibility path `Stats219_Final_Report_Draft.pdf` contains the same bytes. The previous report and its source ZIP are preserved locally under `output/archive/2026-12-07/`.
 
-Upload `output/Stats219_Final_Report_Overleaf.zip` to Overleaf, select `main.tex`, and compile with pdfLaTeX. The ZIP contains exactly the required LaTeX, style, figures, generated values/tables, and provenance. It requires no Python or raw experimental data to compile. It does not contain old report assets or presentation material.
+Upload `output/Stats219_Final_Report_Overleaf.zip` to Overleaf, select `main.tex`, and use pdfLaTeX. The ZIP contains the exact compilation dependencies: LaTeX, references, unchanged style, referenced figures and table, generated values, and report provenance/checks. It does not require Python or model weights. It excludes historical assets and full experiment data. The project repository holds the training scripts and complete seed tables; this local rewrite does not itself publish or submit anything.
 
-## Data cohort and interpretation
+## Evidence and comparison scope
 
-All main-text results use `outputs/actor_budget_v1/results/actor_budget/summary/`, paired with the regenerated `outputs/extraction_v1/` flow and distilled initialization. The 260 penalized trajectories reproduce their original 1,200-step weights, losses, and actions exactly. Within-cohort student and selector returns also match 840 corresponding earlier summary values. Archived historical results under `outputs/results/` are retained for replication and are not mixed into the revised report.
+The original controls and budgets use 20 seeds with 2,000 evaluation groups per state. The critical-region study uses the same seed count and group size; the changed geometries refit the flow and distilled initialization. A uses all 20 seeds and the first 256 groups; C uses seeds 1001 through 1010 and the first 256 groups. C fits two nested critic datasets, 100/1,000 samples per state, while keeping the original full-data flow fixed. Every direct effect uses complete paired seeds within its own cohort.
 
-Primary performance is true return J. Sensitivity L uses the same alpha and guidance budget for its clean baseline. Objective gaps G use the respective alpha's own continuous reference. Direct paired contrasts test differences in penalty effects between rules and budgets. The drop-change decomposition is an accounting identity, not a theoretical novelty claim. The report retains the synthetic-task, fixed-critic, numerical-reference, and teacher-initialization limitations.
+G measures the gap to the condition's own extraction objective. D is method return minus that reference's true return and can have either sign. The narrow synthetic condition has positive student D, while unpenalized fitted-critic C has negative D. The broad-landscape intervention matches two center scores and the preferred global mode; it changes the rest of the curve and does not identify a gradient-only causal effect. C retains reliable ranking and an anchoring cost. The report also retains the smooth-error penalty cost, the baseline-drop distinction, and slow/neural-crossing counterexamples.
 
-## Regenerate report assets
+## Rebuild figures and verify estimates
 
-From the repository root, after the experiment summaries have been generated:
+After generating the source summaries, run from the repository root:
 
 ```sh
-MPLCONFIGDIR=/tmp/stats219-report-mpl conda run -n stats-219 python report/build_budget_assets.py
+python report/build_mechanism_assets.py
+python report/check_mechanism_assets.py
 ```
 
-This does not train models. It invokes the independent summary checker, which recomputes all 5,280 existing estimates and their pointwise paired bootstrap intervals from 6,400 seed/subgroup records. It checks same-budget baseline arithmetic and training-change counts. The builder verifies 840 earlier within-cohort values, computes additional direct interactions from complete paired seeds, and generates the current macros, tables, and two report-sized vector figures. Source SHA-256 hashes, bootstrap settings, and all generated report estimates are recorded in `generated/budget_provenance.json`.
+The builder verifies source hashes against the independent audits for the budget, boundary and A/C studies. It generates 49 estimates with pointwise bootstrap intervals, a factorial table, a supporting boundary table, three report-sized figures, and `generated/mechanism_provenance.json`. Only the factorial table is included in the PDF; the prediction is shown directly in the boundary figure and text.
 
-`build_assets.py` and `build_extension_assets.py` remain as historical builders for the earlier report. Their generated assets are not inputs to the revised main document. Full raw inputs and model weights are local generated artifacts; see the root README to regenerate them if starting from summary-only repository contents.
+The separate checker reconstructs all 49 estimates from complete seed rows, including the new signed reference-return contrasts. It also checks 12 factorial cells, three equal-seed-weighted median threshold predictions, and six switching brackets. Results are recorded in `generated/mechanism_check.json`. Bootstrap settings are 10,000 resamples and seed 2026. Source experiment arrays, weights and configurations are unchanged; this rewrite runs no training.
 
-The requested `stats-219` environment was not installed on the review machine. Actual local experiment and asset generation used the unmodified `/opt/anaconda3/envs/portfolio_allocation_rl/bin/python` environment: Python 3.12.13, PyTorch 2.10.0, NumPy 2.4.4, and Matplotlib 3.10.9. There was no new training during the report rewrite. The experiment's existing 17 tests and full raw/checkpoint audits passed in the preceding stage.
+The requested `stats-219` Conda environment is absent on this machine. Actual local asset generation uses the existing `/opt/anaconda3/envs/portfolio_allocation_rl/bin/python`: Python 3.12.13, Torch 2.10.0, NumPy 2.4.4, Matplotlib 3.10.9. Dependencies are unchanged. Historical builders remain available but are not inputs to the current main document.
 
-## Compile and package
+## Compile, export and package
 
-Compile from this `report/` directory so the style and generated inputs resolve:
+From this directory:
 
 ```sh
 latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-To recreate the download paths, copy the compiled PDF into `output/pdf/Stats219_Final_Report.pdf` and the compatibility `Stats219_Final_Report_Draft.pdf`. From the repository root, package the self-contained source with:
+Copy `main.pdf` to the primary and compatibility export paths. From the repository root:
 
 ```sh
 python report/package_report.py
 ```
 
-Local TeX Live and the desktop editor's compiler are both used for verification. The final exported PDF is rendered and visually inspected page by page. Page-count and LaTeX log checks confirm five body pages, a separate reference page, no overflow warnings, and no unresolved references. The repository includes the revised report and the student penalty/budget follow-up. Raw experiment arrays and model checkpoints remain locally generated artifacts.
+The exported PDF is rendered and visually checked on all six pages. Final checks cover page count, references beginning on page six, unchanged style hash, unresolved references, overflow, and an isolated compilation of the extracted Overleaf ZIP. Report checks and dependency hashes are saved in `generated/report_validation.json` and included in the source package.
 
 ## Template source
 
-`neurips_2025.sty` is unchanged from the official [NeurIPS 2025 style archive](https://media.neurips.cc/Conferences/NeurIPS2025/Styles.zip). Its SHA-256 is `67a960f35da6fecb5a0ce0202fa400459f4c8bb6c294f1a3fdd82fbbd39244c2`. The style is a formatting resource, not a claim of conference submission.
+`neurips_2025.sty` remains unchanged from the official [NeurIPS 2025 style archive](https://media.neurips.cc/Conferences/NeurIPS2025/Styles.zip). Its SHA-256 is `67a960f35da6fecb5a0ce0202fa400459f4c8bb6c294f1a3fdd82fbbd39244c2`. The style does not imply a conference submission.

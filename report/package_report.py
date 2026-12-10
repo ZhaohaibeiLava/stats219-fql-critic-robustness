@@ -10,7 +10,10 @@ ROOT = HERE.parent
 def main():
     pending = [Path('main.tex')]
     files = {Path('README.md'), Path('neurips_2025.sty'),
-             Path('generated/budget_provenance.json')}
+             Path('generated/mechanism_provenance.json'),
+             Path('generated/mechanism_check.json')}
+    if (HERE/'generated/report_validation.json').exists():
+        files.add(Path('generated/report_validation.json'))
     while pending:
         relative = pending.pop()
         if relative in files:

@@ -1,0 +1,585 @@
+{
+  "date": "2026-12-09",
+  "body_plan": "five pages; references separate",
+  "training_updates": 0,
+  "bootstrap_seed": 2026,
+  "resamples": 10000,
+  "reported_estimates": {
+    "RankingPenalty": {
+      "estimate": [
+        0.17424477222504067,
+        0.1708193713447943,
+        0.1776342142454838
+      ],
+      "source": "actor_budget_v1: paired alpha=1 minus alpha=0, T=1200"
+    },
+    "StudentPenaltyShort": {
+      "estimate": [
+        -0.00033982997930526724,
+        -0.0022162432630433225,
+        0.0016906949496067326
+      ],
+      "source": "actor_budget_v1: paired alpha=1 minus alpha=0, T=1200"
+    },
+    "SmoothPenaltyLong": {
+      "estimate": [
+        -0.16209939757917544,
+        -0.21085261207378703,
+        -0.1148457057882822
+      ],
+      "source": "actor_budget_v1: smooth .3, T=12000, paired penalty effect"
+    },
+    "LocalBudgetGain": {
+      "estimate": [
+        0.0165568841211709,
+        0.005888228013325085,
+        0.026193376473404126
+      ],
+      "source": "actor_budget_v1: T12000 minus T1200, alpha0 local .6"
+    },
+    "LocalGapReduction": {
+      "estimate": [
+        0.06822998158733265,
+        0.06273194136356994,
+        0.07346074611685925
+      ],
+      "source": "actor_budget_v1: T12000 minus T1200, alpha0 local .6"
+    },
+    "DropIncrease": {
+      "estimate": [
+        0.2262339189246335,
+        0.20823423919508172,
+        0.2436594512448529
+      ],
+      "source": "actor_budget_v1: T12000 minus T1200, alpha0 local .6"
+    },
+    "FullLocalShort": {
+      "estimate": [
+        0.6476465274725062,
+        0.6439051731354931,
+        0.6511884772482519
+      ],
+      "source": "actor_budget_v1: local .6 alpha0"
+    },
+    "FullLocalLong": {
+      "estimate": [
+        0.6642034115936771,
+        0.6535449622739917,
+        0.6742795292209992
+      ],
+      "source": "actor_budget_v1: local .6 alpha0"
+    },
+    "FullDropShort": {
+      "estimate": [
+        0.10944088281521398,
+        0.09100181712533753,
+        0.1309071132542875
+      ],
+      "source": "actor_budget_v1: local .6 alpha0"
+    },
+    "FullDropLong": {
+      "estimate": [
+        0.3356748017398475,
+        0.325620505439794,
+        0.3463331815007139
+      ],
+      "source": "actor_budget_v1: local .6 alpha0"
+    },
+    "ANarrowShort": {
+      "estimate": [
+        0.64847241470287,
+        0.6436553158658089,
+        0.6535042484859287
+      ],
+      "source": "mechanism_learned_v1: A narrow, scale1 delta.6 alpha0"
+    },
+    "ANarrowLong": {
+      "estimate": [
+        0.6644556370203739,
+        0.653373587760944,
+        0.675035819872354
+      ],
+      "source": "mechanism_learned_v1: A narrow, scale1 delta.6 alpha0"
+    },
+    "ANarrowGap": {
+      "estimate": [
+        0.08053332223155768,
+        0.07415469446276582,
+        0.08609363130928291
+      ],
+      "source": "mechanism_learned_v1: A narrow, scale1 delta.6 alpha0"
+    },
+    "APGShort": {
+      "estimate": [
+        0.699553904907807,
+        0.6955091627326431,
+        0.7037844593948733
+      ],
+      "source": "mechanism_learned_v1: A narrow, scale1 delta.6 alpha0"
+    },
+    "APGLong": {
+      "estimate": [
+        0.7070638778247833,
+        0.7030274180862031,
+        0.7114909609990866
+      ],
+      "source": "mechanism_learned_v1: A narrow, scale1 delta.6 alpha0"
+    },
+    "APGGap": {
+      "estimate": [
+        0.041412684875964396,
+        0.040605394315671096,
+        0.042298099661108014
+      ],
+      "source": "mechanism_learned_v1: A narrow, scale1 delta.6 alpha0"
+    },
+    "AAdamShort": {
+      "estimate": [
+        0.7070638778247833,
+        0.7030274180862031,
+        0.7114909609990866
+      ],
+      "source": "mechanism_learned_v1: A narrow, scale1 delta.6 alpha0"
+    },
+    "ANarrowGoodBad": {
+      "estimate": [
+        0.13234245382312682,
+        0.06122833042726951,
+        0.21565242771942777
+      ],
+      "source": "mechanism_learned_v1: A narrow, scale1 delta.6 alpha0"
+    },
+    "ABroadLong": {
+      "estimate": [
+        0.49997317682702463,
+        0.4999607023323172,
+        0.4999843517024829
+      ],
+      "source": "mechanism_learned_v1: A broad, alpha0"
+    },
+    "ABroadGap": {
+      "estimate": [
+        3.532179788493077e-07,
+        2.020432003310141e-07,
+        5.234345711324242e-07
+      ],
+      "source": "mechanism_learned_v1: A broad, alpha0"
+    },
+    "ASlowBroad": {
+      "estimate": [
+        0.34528441752961514,
+        0.3424111676790492,
+        0.3480057458317238
+      ],
+      "source": "mechanism_learned_v1: A broad, alpha0"
+    },
+    "ALandscapeEffect": {
+      "estimate": [
+        -0.16448246019334933,
+        -0.17506975715993975,
+        -0.15339489013080948
+      ],
+      "source": "mechanism_learned_v1: paired broad minus narrow, student T12000"
+    },
+    "ANarrowExcess": {
+      "estimate": [
+        0.16445563681962644,
+        0.15337358756019653,
+        0.1750358196716064
+      ],
+      "source": "paired student J minus own-reference J, A narrow"
+    },
+    "CHundredRank": {
+      "estimate": [
+        0.9916001744350309,
+        0.9904713814259399,
+        0.9926909658254892
+      ],
+      "source": "mechanism_learned_v1: C n=100 alpha=0 ranking T=-1 true_return"
+    },
+    "CHundredRef": {
+      "estimate": [
+        0.998263931432523,
+        0.9970344898147012,
+        0.9991947188281868
+      ],
+      "source": "mechanism_learned_v1: C n=100 alpha=0 reference T=-1 true_return"
+    },
+    "CHundredShort": {
+      "estimate": [
+        0.7355786859800412,
+        0.7149893611700388,
+        0.7614257324157964
+      ],
+      "source": "mechanism_learned_v1: C n=100 alpha=0 student T=1200 true_return"
+    },
+    "CHundredLong": {
+      "estimate": [
+        0.9123642874854386,
+        0.868397538612895,
+        0.9551503007649095
+      ],
+      "source": "mechanism_learned_v1: C n=100 alpha=0 student T=6000 true_return"
+    },
+    "CHundredPenaltyLong": {
+      "estimate": [
+        0.6794988490585483,
+        0.6699554805560072,
+        0.6883104528843583
+      ],
+      "source": "mechanism_learned_v1: C n=100 alpha=1 student T=6000 true_return"
+    },
+    "CHundredGapShort": {
+      "estimate": [
+        0.24533091302408416,
+        0.21703986609390896,
+        0.27035418485953916
+      ],
+      "source": "mechanism_learned_v1: C n=100 alpha=0 student T=1200 objective_gap"
+    },
+    "CHundredGapLong": {
+      "estimate": [
+        0.07768933624890782,
+        0.03882829264847315,
+        0.11913998346917073
+      ],
+      "source": "mechanism_learned_v1: C n=100 alpha=0 student T=6000 objective_gap"
+    },
+    "CHundredPointPG": {
+      "estimate": [
+        0.7034028482782431,
+        0.6946225080062002,
+        0.711786659187266
+      ],
+      "source": "mechanism_learned_v1: C n=100 alpha=0 pg_0.005 T=6000 true_return"
+    },
+    "CHundredMSE": {
+      "estimate": [
+        0.1737513839386396,
+        0.04780891812893194,
+        0.35358175388378554
+      ],
+      "source": "learned diagnostics: n=100 grid_value_mse"
+    },
+    "CHundredGradMSE": {
+      "estimate": [
+        0.9174797295953419,
+        0.3632721358464137,
+        1.6774602767188127
+      ],
+      "source": "learned diagnostics: n=100 grid_gradient_mse"
+    },
+    "CHundredCoverage": {
+      "estimate": [
+        0.0067776445199554,
+        0.005845671074927475,
+        0.007634764557540936
+      ],
+      "source": "learned diagnostics: n=100 coverage_loss"
+    },
+    "CHundredRankingLoss": {
+      "estimate": [
+        0.0016223602223858838,
+        0.0007457958540295747,
+        0.0028000109749941517
+      ],
+      "source": "learned diagnostics: n=100 ranking_loss"
+    },
+    "CThousandRank": {
+      "estimate": [
+        0.9928086323101739,
+        0.9919598718168066,
+        0.993707400294945
+      ],
+      "source": "mechanism_learned_v1: C n=1000 alpha=0 ranking T=-1 true_return"
+    },
+    "CThousandRef": {
+      "estimate": [
+        0.9995714020615681,
+        0.9994037887567799,
+        0.9997250851413914
+      ],
+      "source": "mechanism_learned_v1: C n=1000 alpha=0 reference T=-1 true_return"
+    },
+    "CThousandShort": {
+      "estimate": [
+        0.7373592088557207,
+        0.7180447879459165,
+        0.7593771479317221
+      ],
+      "source": "mechanism_learned_v1: C n=1000 alpha=0 student T=1200 true_return"
+    },
+    "CThousandLong": {
+      "estimate": [
+        0.9148315659135615,
+        0.8728507679815221,
+        0.9570751139796768
+      ],
+      "source": "mechanism_learned_v1: C n=1000 alpha=0 student T=6000 true_return"
+    },
+    "CThousandPenaltyLong": {
+      "estimate": [
+        0.6828507980924485,
+        0.6730336812286108,
+        0.6916563788776375
+      ],
+      "source": "mechanism_learned_v1: C n=1000 alpha=1 student T=6000 true_return"
+    },
+    "CThousandGapShort": {
+      "estimate": [
+        0.24613658626129142,
+        0.2247506247795043,
+        0.2656453567557377
+      ],
+      "source": "mechanism_learned_v1: C n=1000 alpha=0 student T=1200 objective_gap"
+    },
+    "CThousandGapLong": {
+      "estimate": [
+        0.07717966415897985,
+        0.038675220546348296,
+        0.11503155303104062
+      ],
+      "source": "mechanism_learned_v1: C n=1000 alpha=0 student T=6000 objective_gap"
+    },
+    "CThousandPointPG": {
+      "estimate": [
+        0.7069063430402631,
+        0.7002762890797819,
+        0.7132185532996508
+      ],
+      "source": "mechanism_learned_v1: C n=1000 alpha=0 pg_0.005 T=6000 true_return"
+    },
+    "CThousandMSE": {
+      "estimate": [
+        0.015528519486606041,
+        0.011072777083816371,
+        0.01996089578757246
+      ],
+      "source": "learned diagnostics: n=1000 grid_value_mse"
+    },
+    "CThousandGradMSE": {
+      "estimate": [
+        0.19758201844970352,
+        0.16561929814968443,
+        0.22855504964177825
+      ],
+      "source": "learned diagnostics: n=1000 grid_gradient_mse"
+    },
+    "CThousandCoverage": {
+      "estimate": [
+        0.0067776445199554,
+        0.005845671074927475,
+        0.007634764557540936
+      ],
+      "source": "learned diagnostics: n=1000 coverage_loss"
+    },
+    "CThousandRankingLoss": {
+      "estimate": [
+        0.00041390234724276553,
+        0.00025790005282600614,
+        0.0005854412838747404
+      ],
+      "source": "learned diagnostics: n=1000 ranking_loss"
+    },
+    "CPenaltyEffect": {
+      "estimate": [
+        -0.23198076782111304,
+        -0.2680865586345517,
+        -0.1957192598216619
+      ],
+      "source": "C paired penalty effect, n1000 T6000"
+    },
+    "CThousandDeficit": {
+      "estimate": [
+        -0.08473983614800674,
+        -0.12653957202665456,
+        -0.042598897497888456
+      ],
+      "source": "paired student J minus own-reference J, C n1000"
+    }
+  },
+  "boundary_records": [
+    {
+      "scale": 0.75,
+      "distance": 1.35,
+      "prediction": 0.5709073146861526,
+      "brackets": [
+        "$(0.550, 0.575]$",
+        "$(0.575, 0.600]$"
+      ]
+    },
+    {
+      "scale": 1.0,
+      "distance": 1.8,
+      "prediction": 0.6271311111472333,
+      "brackets": [
+        "$(0.625, 0.650]$",
+        "$(0.625, 0.650]$"
+      ]
+    },
+    {
+      "scale": 1.25,
+      "distance": 2.25,
+      "prediction": 0.7002546048164368,
+      "brackets": [
+        "$(0.700, 0.800]$",
+        "$(0.700, 0.800]$"
+      ]
+    }
+  ],
+  "cohort_notes": {
+    "original": "20 seeds; 2000 groups/state",
+    "critical": "20 seeds; 2000 groups/state; flows refit for changed geometry",
+    "A": "20 seeds; first 256 groups/state",
+    "C": "10 seeds; first 256 groups/state; critic datasets nested"
+  },
+  "sources": [
+    {
+      "path": "outputs/actor_budget_v1/results/actor_budget/summary/audit.json",
+      "sha256": "d7253a937b2a076bfcdc393b8d37a2c92cf45adf1ed4909837c65cc70f084234"
+    },
+    {
+      "path": "outputs/actor_budget_v1/results/actor_budget/summary/independent_check.json",
+      "sha256": "b442657b58e1fe14953785ee075f7f1a0f9ca03bc28b3acb4173aba75577084d"
+    },
+    {
+      "path": "outputs/actor_budget_v1/results/actor_budget/summary/intervals.csv",
+      "sha256": "6af75e46a433c70edd72b1e12974b60d990f1a90488aa14e8ba01d36eb0098eb"
+    },
+    {
+      "path": "outputs/actor_budget_v1/results/actor_budget/summary/numerical_checks.csv",
+      "sha256": "a04d4e00a1d01a6b8e5a92e61054cd3b01eeb3048bf45ee1b9c599243c1b49b5"
+    },
+    {
+      "path": "outputs/actor_budget_v1/results/actor_budget/summary/penalty_contrasts.csv",
+      "sha256": "bc8c485535446f648127517e2bc7700eb5910838b21f79c69bce44dd84b47b6b"
+    },
+    {
+      "path": "outputs/actor_budget_v1/results/actor_budget/summary/penalty_contrasts_per_seed.csv",
+      "sha256": "8978922274c88bda49cd38825b5f30224c3afbcf20496fd0d401284f155bb4ee"
+    },
+    {
+      "path": "outputs/actor_budget_v1/results/actor_budget/summary/per_seed.csv",
+      "sha256": "adf00443595bd2b7f0d7a4a6edd9dbef48be837e8ea40eee61d0d17a6962e42a"
+    },
+    {
+      "path": "outputs/actor_budget_v1/results/actor_budget/summary/training_change_counts.csv",
+      "sha256": "a4439d470ddaade2ce7d299d3b6c20edbb22e8dacbc21edc4cca454161c5a6ef"
+    },
+    {
+      "path": "outputs/actor_budget_v1/results/actor_budget/summary/unpenalized_capacity_witness.csv",
+      "sha256": "5d37edb79451dd50e46313aea7147dbb5da47af7c9344e5dd5f54c424bf71730"
+    },
+    {
+      "path": "outputs/critical_region_v1/results/budget_reference/intervals.csv",
+      "sha256": "65080e6e039e028ecdb813be5fed30bbceb75b66b3909ad0eabb933f9bb1a7e3"
+    },
+    {
+      "path": "outputs/critical_region_v1/results/budget_reference/per_seed.csv",
+      "sha256": "d07da5d2f3a7af77e2428959418b8c60261a50be2c4c1a52d86e567e48a2f34c"
+    },
+    {
+      "path": "outputs/critical_region_v1/results/critical_region/summary/audit.json",
+      "sha256": "d0f665d3331341f427248fe94c3ee10a1c2b74b85a7e9c87307e680300d025fd"
+    },
+    {
+      "path": "outputs/critical_region_v1/results/critical_region/summary/boundaries_per_seed.csv",
+      "sha256": "7261479e19b8a1a346115ad363aa4be090c17300aac413527ca5e505cf75405b"
+    },
+    {
+      "path": "outputs/critical_region_v1/results/critical_region/summary/boundary_summary.csv",
+      "sha256": "a7580844f990fa36fb94d9c1fcbda5112ef7f89f77d935b616cb92913bdbf88c"
+    },
+    {
+      "path": "outputs/critical_region_v1/results/critical_region/summary/contrasts.csv",
+      "sha256": "7b3a862c03e235147eef39c4e9f50ec541290274aacf70977d459e0001e221e4"
+    },
+    {
+      "path": "outputs/critical_region_v1/results/critical_region/summary/contrasts_per_seed.csv",
+      "sha256": "0b6f3ad4f5f275ca586681ef16f1a7c57305b39e8f35335788172727d830d9ca"
+    },
+    {
+      "path": "outputs/critical_region_v1/results/critical_region/summary/independent_check.json",
+      "sha256": "acfb84ff1e1642bbb4833143c47195205e8bac17db6d0f80373a77ee99a2b21c"
+    },
+    {
+      "path": "outputs/critical_region_v1/results/critical_region/summary/means.csv",
+      "sha256": "0d381ebed4cedcc2a1011a99c9f7cb268f9575c174096d84d55695599f372a12"
+    },
+    {
+      "path": "outputs/critical_region_v1/results/critical_region/summary/numerical_checks.csv",
+      "sha256": "814931500d02d6975d2ab23c2ad93d9845c6cc9a566c2e9ea386e31df53b0130"
+    },
+    {
+      "path": "outputs/critical_region_v1/results/critical_region/summary/per_seed.csv.gz",
+      "sha256": "9754f1503289eb02853198c0d3269c9aa2da006ef8ea7cca1807d34e3a891e6b"
+    },
+    {
+      "path": "outputs/critical_region_v1/results/critical_region/summary/prediction_accuracy.csv",
+      "sha256": "556ccc3730a33e2ab454b3c7f2e3d2b995bebbf834a78f236d926cebde74e045"
+    },
+    {
+      "path": "outputs/critical_region_v1/results/critical_region/summary/prediction_accuracy_per_seed.csv",
+      "sha256": "24285f4e31f6a81c6e5d61e4ae6dcca82490cd87b4bac39160610d0a7cc4f799"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/audit_A.json",
+      "sha256": "ed2f92829d52b76e00be8f92feb729cbe4aadc2a2af7c9f46928176a4b727e20"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/audit_C.json",
+      "sha256": "9e7b7c3fa317e81e3ee0a93430d097f33e16e3f9593d42aa5c125544bf7e4a27"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/contrasts.csv",
+      "sha256": "c8d0c7b84c8c671c44f360c1c0078103272818dd2e7273955fa5c871b641c8d9"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/contrasts_per_seed.csv",
+      "sha256": "9cd25d16df1d89a0cd257651d4775e662c1413545b8c6550e0a357ad0cfbbcbe"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/critic_diagnostics_per_seed.csv",
+      "sha256": "1c065f043135e3474693410b6f8d10c9784161d6e257100d8f7893fdab0d2a1a"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/independent_check.json",
+      "sha256": "15dd27a9ab40f7018591d94a56d23686c3212d2f154e2a833163652470565e5d"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/intervals.csv",
+      "sha256": "0ba255eb288048d26ad23067165dc6ff920b10cb8a6a1369ce07d0b282a320e6"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/learned_diagnostics_intervals.csv",
+      "sha256": "09a0c3400df59d99adcb71e60def20dd8d0682ff626c41678bae6d3158402d2c"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/learned_diagnostics_per_seed.csv",
+      "sha256": "5b1c2cd35a4c8d57298d8c1c9b4f7fe71f4ffdf807635dcaf13e149b5df2b885"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/means.csv",
+      "sha256": "39b1138167c6d31ab956c66efe2d799e2ce974597274008418a4cc6071eadf8a"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/per_seed.csv.gz",
+      "sha256": "856e6438394a8c84b1c0fcd41b3ec2b51e0819fb34d5a11d4175bc9d797b5bdf"
+    }
+  ],
+  "generated": [
+    {
+      "path": "figures/mechanism_boundary.pdf",
+      "sha256": "5dbf4ebafb31e6f7845819c599f91cca22449af70de518a52c282b5d39581a46"
+    },
+    {
+      "path": "figures/mechanism_landscape.pdf",
+      "sha256": "c4afa6225326b9ed7e32956c6c9638f579d5939c16582524d4251a31459f9020"
+    },
+    {
+      "path": "figures/mechanism_learned.pdf",
+      "sha256": "878495548c0edb5c9e8febebf90c5e55c3bcfce65675b59679e415b0e6b90a6d"
+    }
+  ],
+  "builder_sha256": "35bd5ec56ef9e3739fb30565585b4ae9b799f1e58613ffe596a4f2d9df17bbdb"
+}

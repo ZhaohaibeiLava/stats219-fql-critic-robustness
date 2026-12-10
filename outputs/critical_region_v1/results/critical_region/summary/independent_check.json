@@ -1,0 +1,57 @@
+{
+  "seed_rows": 220320,
+  "checked_phase_mean_metrics": 88030,
+  "checked_paired_contrasts": 324,
+  "checked_existing_budget_intervals": 240,
+  "checked_prediction_intervals": 108,
+  "sources": [
+    {
+      "path": "results/critical_region/summary/boundaries_per_seed.csv",
+      "sha256": "7261479e19b8a1a346115ad363aa4be090c17300aac413527ca5e505cf75405b"
+    },
+    {
+      "path": "results/critical_region/summary/boundary_summary.csv",
+      "sha256": "a7580844f990fa36fb94d9c1fcbda5112ef7f89f77d935b616cb92913bdbf88c"
+    },
+    {
+      "path": "results/critical_region/summary/contrasts.csv",
+      "sha256": "7b3a862c03e235147eef39c4e9f50ec541290274aacf70977d459e0001e221e4"
+    },
+    {
+      "path": "results/critical_region/summary/contrasts_per_seed.csv",
+      "sha256": "0b6f3ad4f5f275ca586681ef16f1a7c57305b39e8f35335788172727d830d9ca"
+    },
+    {
+      "path": "results/critical_region/summary/means.csv",
+      "sha256": "0d381ebed4cedcc2a1011a99c9f7cb268f9575c174096d84d55695599f372a12"
+    },
+    {
+      "path": "results/critical_region/summary/numerical_checks.csv",
+      "sha256": "814931500d02d6975d2ab23c2ad93d9845c6cc9a566c2e9ea386e31df53b0130"
+    },
+    {
+      "path": "results/critical_region/summary/prediction_accuracy.csv",
+      "sha256": "556ccc3730a33e2ab454b3c7f2e3d2b995bebbf834a78f236d926cebde74e045"
+    },
+    {
+      "path": "results/critical_region/summary/prediction_accuracy_per_seed.csv",
+      "sha256": "24285f4e31f6a81c6e5d61e4ae6dcca82490cd87b4bac39160610d0a7cc4f799"
+    },
+    {
+      "path": "results/critical_region/summary/per_seed.csv.gz",
+      "sha256": "9754f1503289eb02853198c0d3269c9aa2da006ef8ea7cca1807d34e3a891e6b"
+    },
+    {
+      "path": "results/critical_region/summary/audit.json",
+      "sha256": "d0f665d3331341f427248fe94c3ee10a1c2b74b85a7e9c87307e680300d025fd"
+    },
+    {
+      "path": "results/budget_reference/per_seed.csv",
+      "sha256": "d07da5d2f3a7af77e2428959418b8c60261a50be2c4c1a52d86e567e48a2f34c"
+    },
+    {
+      "path": "results/budget_reference/intervals.csv",
+      "sha256": "65080e6e039e028ecdb813be5fed30bbceb75b66b3909ad0eabb933f9bb1a7e3"
+    }
+  ]
+}

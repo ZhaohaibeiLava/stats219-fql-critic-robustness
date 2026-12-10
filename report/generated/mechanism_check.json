@@ -1,0 +1,10 @@
+{
+  "independently_recomputed_estimates": 49,
+  "checked_factorial_cells": 12,
+  "checked_boundary_predictions": 3,
+  "checked_switching_brackets": 6,
+  "bootstrap_seed": 2026,
+  "resamples": 10000,
+  "provenance_sha256": "dccb0dd881d425b59a13c3bf0c5ffae0d7ce23fbf26cdf8427b17d586c5e939c",
+  "checker_sha256": "dc57ee74ebb28e41cc326d8079105111d850a014c7dcf31f21744e02118b00ce"
+}

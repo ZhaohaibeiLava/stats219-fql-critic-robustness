@@ -1,0 +1,73 @@
+{
+  "study": {
+    "seeds": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009,
+      1010
+    ],
+    "counts": [
+      100,
+      1000
+    ],
+    "reward_noise": 0.1,
+    "critic_steps": 6000,
+    "critic_batch": 128,
+    "critic_lr": 0.001,
+    "hidden": 64,
+    "alphas": [
+      0.0,
+      1.0
+    ],
+    "student_checkpoints": [
+      0,
+      1200,
+      6000
+    ],
+    "pointwise_alpha": 0.0,
+    "pointwise_methods": [
+      [
+        "pg",
+        0.005
+      ],
+      [
+        "adam",
+        0.001
+      ]
+    ],
+    "groups": 256,
+    "numerical_tolerance": 1e-05,
+    "max_coarse_grid": 262145
+  },
+  "training": {
+    "flow_steps": 6000,
+    "distill_steps": 2500,
+    "guided_steps": 1200,
+    "groups": 2000,
+    "batch": 128,
+    "hidden": 64,
+    "lr": 0.001,
+    "euler": 20
+  },
+  "source": "outputs/critical_region_v1",
+  "source_config_sha256": "ee2aa31b24d755254cc040ba7d4deb94077dbf85c1715c85c7df73ff9c93044e",
+  "code_sha256": {
+    "mechanism_config.py": "68008bdb88fa11bb00df00594db39269ad3ff6d4ba8fdd68ca25d5356f9da4d8",
+    "src/mechanism.py": "5744ca87476c4e39e0b3528aca83305f5a4855a27146daa6102109b42c3d2705",
+    "scripts/run_learned_critic.py": "7e826e09d0b54565e48c1962c7952324c8d5ae2f5f98106c68b106be58213b40",
+    "src/actor_budget.py": "9afd355370e62d4499c671d6f6bd699ed9d8c8ad576de27a492bbb9427508b15",
+    "src/fql.py": "1a017558c3abbb50c30d9e655832ef74ee806ddfbb499ee10167f5b3073e7b85",
+    "src/bc_flow.py": "b06aff3db78cafb9339952ed8883fab76d4fec1b3b6ca7f09780890493f43fb6",
+    "src/extraction.py": "e173c5e8ea85291112b6381c9b009aa96df670a85d9db5b82e382bbd8dd54461",
+    "config.py": "0aaf477656b3f92d405f3733cb4f40ae0b544ad3d821db4ea555bda293e21be4"
+  },
+  "torch": "2.10.0",
+  "numpy": "2.4.4",
+  "python": "3.12.13"
+}

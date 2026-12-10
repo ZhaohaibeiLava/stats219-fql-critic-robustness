@@ -1,16 +1,19 @@
-# Stats 219 · FQL sensitivity to critic error
+# Stats 219 · Flow-based policy extraction under critic error
 
-Controlled one-step continuous-action experiment comparing an FQL-style one-step actor with IFQL-style best-of-N sampling. Both use the same conditional behavior flow and fixed critic perturbations within each seed. True return is evaluated with the analytic environment.
+Controlled one-step continuous-action study of FQL-style student learning and IFQL-style candidate ranking. Shared behavior models, analytic perturbations, and frozen fitted critics distinguish objective preference, finite optimization, and true return.
 
 ## Latest experiments and report
 
-The December 7 update adds the unpenalized student control, training-budget trajectories, and a revised report on regularization and extraction performance.
+The December 9 update includes the critical-region and mode-distance study, local mechanism controls (A), frozen fitted critics (C), the five-page revised final report, and a Chinese progress update for Lezhi. The earlier objective-matched controls and training-budget results remain available.
 
-- [Results and interpretation in Chinese](docs/actor_budget_results.md)
-- [Experiment plan](docs/actor_budget_plan.md) and [configuration](actor_budget_config.py)
-- [Result figures](outputs/actor_budget_v1/figures/actor_budget/) and [seed-level results and intervals](outputs/actor_budget_v1/results/actor_budget/summary/)
 - [Final report PDF](output/pdf/Stats219_Final_Report.pdf)
 - [LaTeX source](report/main.tex) and [complete Overleaf ZIP](output/Stats219_Final_Report_Overleaf.zip)
+- [Progress update for Lezhi: R Markdown](docs/Stats219_Progress_Update_for_Lezhi_2026-12-09.Rmd) and [single-file HTML reading copy](output/Stats219_Progress_Update_for_Lezhi_2026-12-09.html) (download and open in a browser)
+- [A/C interpretation in Chinese](docs/mechanism_learned_results.md), [figures](outputs/mechanism_learned_v1/figures/), and [seed-level results and checks](outputs/mechanism_learned_v1/results/summary/)
+- [Critical-region interpretation](docs/critical_region_results.md), [figures](outputs/critical_region_v1/figures/critical_region/), and [seed-level results](outputs/critical_region_v1/results/critical_region/summary/)
+- [Student penalty and budget results](docs/actor_budget_results.md), [figures](outputs/actor_budget_v1/figures/actor_budget/), and [seed-level results](outputs/actor_budget_v1/results/actor_budget/summary/)
+
+All follow-up configurations, execution scripts, compressed seed tables, statistical summaries and curated figures are included. Raw training arrays and model checkpoints are reproducible generated artifacts, as in earlier releases. Dated audit files and historical notes describe the state when they were created; the links above identify the current synchronized materials.
 
 ## Reproduce on CPU
 
@@ -68,12 +71,58 @@ Regenerate v1 raw inputs and checkpoints with the preceding commands if they are
 
 ## Revised final report
 
-The [report source](report/main.tex) uses the official NeurIPS preprint format, with five main-text pages and a separate reference page. All main figures and comparisons use one regenerated paired cohort. See the [report build instructions](report/README.md) for evidence, runtime versions, and the Overleaf ZIP.
+The December 9 [report source](report/main.tex) uses the official NeurIPS preprint format, with five main-text pages and a separate reference page. It now connects objective preference, local geometry and true return, incorporating the boundary sweep and completed A/C studies. All direct contrasts use paired seeds within explicitly labeled cohorts. See the [report build instructions](report/README.md) for evidence, runtime versions, and the Overleaf ZIP.
 
 ```sh
-conda run -n stats-219 python report/build_budget_assets.py
+python report/build_mechanism_assets.py
+python report/check_mechanism_assets.py
 cd report
 latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 ```
 
 The primary export is `output/pdf/Stats219_Final_Report.pdf`; the earlier draft path is updated for compatibility. From the repository root, `python report/package_report.py` rebuilds the self-contained Overleaf source ZIP. No experiment training is needed to compile the included LaTeX assets. The repository includes the new code, curated results, figures, and report. Raw per-group arrays and model weights can be regenerated with the commands above.
+
+A [Chinese teammate progress update](docs/Stats219_Progress_Update_for_Lezhi_2026-12-09.Rmd) separates the midterm paper discussion, the original experiments, and subsequent extensions. Its plot data are embedded, so the R Markdown file can be knitted independently with `rmarkdown` and `knitr`. The [standalone HTML reading copy](output/Stats219_Progress_Update_for_Lezhi_2026-12-09.html) can be downloaded and opened without R.
+
+## Critical-region and mode-distance follow-up
+
+The December 7 follow-up scans alpha by local error height and validates two new mode separations. It also adds objective-reference true returns to the existing training-budget analysis. See the [frozen design](docs/critical_region_plan.md) and [Chinese results analysis](docs/critical_region_results.md). The December 9 local report revision incorporates these results after discussion.
+
+The dense scan covers 11 alpha values, 13 error heights, three geometries and all 20 paired seeds. Students use a predefined five-alpha/four-height slice at 1,200 guidance updates. New geometries retrain the flow and distilled initialization with fixed reward/error widths and matched data/random streams. The 80 existing original-geometry conditions are reused exactly; 1,120 guided student fits are new.
+
+Run the following sequentially from the repository root:
+
+```sh
+conda run -n stats-219 python -m scripts.run_critical_students
+conda run -n stats-219 python -m scripts.check_critical_students
+conda run -n stats-219 python -m scripts.run_critical_phase
+conda run -n stats-219 python -m scripts.analyze_critical_region
+conda run -n stats-219 python -m scripts.analyze_critical_prediction
+conda run -n stats-219 python -m scripts.analyze_budget_reference
+conda run -n stats-219 python -m scripts.check_critical_summary
+```
+
+Artifacts use `outputs/critical_region_v1/`. Raw arrays and model weights remain local generated artifacts; compressed seed-level CSV, summaries, numerical checks and figures are retained. The existing CPU environment and actual runtime versions remain as documented in `report/README.md`; dependencies were not changed. Use the serial entry above. If distributing seeds across processes, initialize one process first and stagger subsequent starts because the shared manifest uses a fixed temporary filename.
+
+The center threshold is exact for two center scores and is tested as an approximation to actual extraction. The classifier assessment retains near-boundary exclusions, finite-candidate deviations and censored switching intervals. Objective-reference true return is separate from its critic objective. These local results are incorporated in the revised report; the local revision does not automatically push or publish them.
+
+## Mechanism controls and frozen learned critics
+
+The December 7 follow-up runs A and a small C. B is excluded. The [frozen plan](docs/mechanism_learned_plan.md) specifies inputs, settings and limits. The [Chinese results analysis](docs/mechanism_learned_results.md) reports the completed experiments, including the strong performance of ranking under fitted critic errors. The December 9 report revision incorporates these results as mechanism evidence and a boundary test.
+
+A uses the same 20 seeds, three geometries and paired distilled initial actions. It compares independent scalar PG/Adam with saved neural trajectories. A separate original-geometry intervention matches the two mode-center scores while changing the landscape, with 20 new neural trajectories. C fits 20 reward-regression critics across ten seeds and two nested sample sizes, freezes them, and runs 40 neural extraction trajectories plus independent action controls. There is no injected peak in C and no outcome-based seed/checkpoint selection.
+
+After regenerating the preceding source runs if absent, execute sequentially from the repository root in the existing NumPy/Torch/Matplotlib environment:
+
+```sh
+python -m scripts.run_mechanism
+python -m scripts.run_learned_critic
+python -m scripts.check_mechanism_learned
+python -m scripts.analyze_mechanism_learned
+python -m scripts.analyze_learned_diagnostics
+python -m scripts.check_mechanism_summary
+```
+
+Local execution used `/opt/anaconda3/envs/portfolio_allocation_rl/bin/python`, one CPU thread, and the versions listed in the results analysis. No environment dependencies were changed. Training settings and source hashes are frozen in `mechanism_config.py` and the run manifests. Repeated entry validates settings and skips completed cases. If splitting C across processes, initialize the shared manifest first and use disjoint seed lists.
+
+Artifacts use `outputs/mechanism_learned_v1/`. Curated seed tables, summaries, audits and scientific plots are retained; raw arrays and checkpoints remain local generated artifacts. Independent action steps and neural updates do not have equal compute or parameter units. The broad-landscape intervention does not preserve all action rankings. C is still a one-step fitted-critic validation and does not establish a general ranking between complete FQL and IFQL algorithms.

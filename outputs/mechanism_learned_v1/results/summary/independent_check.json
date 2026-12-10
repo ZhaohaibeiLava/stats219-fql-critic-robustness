@@ -1,0 +1,53 @@
+{
+  "seed_rows": 164480,
+  "mean_metric_checks": 85120,
+  "interval_checks": 5358,
+  "paired_seed_checks": 2280,
+  "paired_interval_checks": 1344,
+  "diagnostic_interval_checks": 104,
+  "candidate_decompositions": 60,
+  "bootstrap_seed": 2026,
+  "resamples": 10000,
+  "sources": [
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/per_seed.csv.gz",
+      "sha256": "856e6438394a8c84b1c0fcd41b3ec2b51e0819fb34d5a11d4175bc9d797b5bdf"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/means.csv",
+      "sha256": "39b1138167c6d31ab956c66efe2d799e2ce974597274008418a4cc6071eadf8a"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/intervals.csv",
+      "sha256": "0ba255eb288048d26ad23067165dc6ff920b10cb8a6a1369ce07d0b282a320e6"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/contrasts_per_seed.csv",
+      "sha256": "9cd25d16df1d89a0cd257651d4775e662c1413545b8c6550e0a357ad0cfbbcbe"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/contrasts.csv",
+      "sha256": "c8d0c7b84c8c671c44f360c1c0078103272818dd2e7273955fa5c871b641c8d9"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/critic_diagnostics_per_seed.csv",
+      "sha256": "1c065f043135e3474693410b6f8d10c9784161d6e257100d8f7893fdab0d2a1a"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/learned_diagnostics_per_seed.csv",
+      "sha256": "5b1c2cd35a4c8d57298d8c1c9b4f7fe71f4ffdf807635dcaf13e149b5df2b885"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/learned_diagnostics_intervals.csv",
+      "sha256": "09a0c3400df59d99adcb71e60def20dd8d0682ff626c41678bae6d3158402d2c"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/audit_A.json",
+      "sha256": "ed2f92829d52b76e00be8f92feb729cbe4aadc2a2af7c9f46928176a4b727e20"
+    },
+    {
+      "path": "outputs/mechanism_learned_v1/results/summary/audit_C.json",
+      "sha256": "9e7b7c3fa317e81e3ee0a93430d097f33e16e3f9593d42aa5c125544bf7e4a27"
+    }
+  ]
+}

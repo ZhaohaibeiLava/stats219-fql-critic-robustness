@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-09",
+  "pages": 6,
+  "body_pages": 5,
+  "references_start_page": 6,
+  "figures": 3,
+  "tables": 2,
+  "template_unchanged": true,
+  "unresolved_references": 0,
+  "overflow_warnings": 0,
+  "visual_review_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "independent_report_estimates": 49,
+  "isolated_archive_compilation": true,
+  "isolated_text_identical": true,
+  "pdf_sha256": "92b1a704dcae0fc20399f5b055cd90fc55eadf5231eef37893b7f6607e5ee3b3",
+  "text_sha256": "0057a6c593dbf3f72821dae4e3b730e9c6d0d920cfbf40f3319f0843a9dc7443",
+  "compilation_dependencies": [
+    {
+      "path": "main.tex",
+      "sha256": "14c8431a81f4930fe2f535ae57e6a5f39ab2a339f7254707e6e62fb9f2e8e464"
+    },
+    {
+      "path": "references.tex",
+      "sha256": "6bdf0b958a1555c291c7ffb640e09c58e594edd9b89bd6fb502e8038a94cd2c8"
+    },
+    {
+      "path": "neurips_2025.sty",
+      "sha256": "67a960f35da6fecb5a0ce0202fa400459f4c8bb6c294f1a3fdd82fbbd39244c2"
+    },
+    {
+      "path": "README.md",
+      "sha256": "2667e6e333345a3f8020925655d6f56d8c5dc3feceb516d6e63ea22449d9b61a"
+    },
+    {
+      "path": "generated/mechanism_macros.tex",
+      "sha256": "a61446302152e91e18e9161d33a760612c14d1eb1d129372cc6ad7ac7f8a4618"
+    },
+    {
+      "path": "generated/mechanism_factorial.tex",
+      "sha256": "e2124aff01db8c6716c696811f4ba014a0fb439b62e3a09f532ed76c51e86c3a"
+    },
+    {
+      "path": "generated/mechanism_provenance.json",
+      "sha256": "dccb0dd881d425b59a13c3bf0c5ffae0d7ce23fbf26cdf8427b17d586c5e939c"
+    },
+    {
+      "path": "generated/mechanism_check.json",
+      "sha256": "37c4a3dd8b7279aeaa8168e3c9393b43781f644f247c7f292c457cbe0d689523"
+    },
+    {
+      "path": "figures/mechanism_boundary.pdf",
+      "sha256": "5dbf4ebafb31e6f7845819c599f91cca22449af70de518a52c282b5d39581a46"
+    },
+    {
+      "path": "figures/mechanism_landscape.pdf",
+      "sha256": "c4afa6225326b9ed7e32956c6c9638f579d5939c16582524d4251a31459f9020"
+    },
+    {
+      "path": "figures/mechanism_learned.pdf",
+      "sha256": "878495548c0edb5c9e8febebf90c5e55c3bcfce65675b59679e415b0e6b90a6d"
+    }
+  ],
+  "no_new_training": true,
+  "pushed": false
+}

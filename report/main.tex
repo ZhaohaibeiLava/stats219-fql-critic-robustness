@@ -4,227 +4,189 @@
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,booktabs,graphicx,microtype,xcolor}
 \usepackage[colorlinks=true,citecolor=blue!55!black,urlcolor=blue!55!black,linkcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Flow-Based Policy Extraction under Critic Error: Objectives, Local Geometry, and True Return},pdfauthor={Haibei Zhao and Lezhi Li},pdfsubject={STATS 219 final project report}}
 \makeatletter
-\renewcommand{\@noticestring}{STATS 219, UCLA. Final project report, December 7, 2026.}
+\renewcommand{\@noticestring}{STATS 219, UCLA. Final project report, December 9, 2026.}
 \makeatother
-\input{generated/budget_macros}
-\title{Flow-Based Policy Extraction under Critic Error:\\Regularization and Training Budget}
+\input{generated/mechanism_macros}
+\title{Flow-Based Policy Extraction under Critic Error:\\Objectives, Local Geometry, and True Return}
 \author{Haibei Zhao \qquad Lezhi Li\\University of California, Los Angeles}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We study how teacher regularization and actor training budget affect policy extraction under critic error. In a continuous-action bandit, we compare student learning and candidate ranking with and without a paired teacher penalty across 20 seeds. The penalty prevents a local ranking collapse, but does not clearly improve student return at the original budget. Its effect changes with budget and error condition. Longer training improves both the objective and mean true return in all six representative student comparisons. Yet baseline-relative drops can grow because clean policies improve faster. Extraction performance, objective accuracy, and baseline-relative sensitivity therefore require separate evaluation.
+We study teacher regularization and local geometry in flow-based policy extraction under critic error. A continuous-action bandit separates objective accuracy from true return. Paired controls characterize changes in objective preference. Independent action optimization can remain near a good local maximum despite a higher, overestimated peak. A landscape intervention matching both mode-center scores removes this protection for the neural student. With fitted critics, ranking instead remains accurate, optimization gaps limit improvement, and strong anchoring reduces return. These results give a conditional explanation of apparent stability.
 \end{abstract}
 
 \section{Introduction and research question}
 
-Offline reinforcement learning improves policies from fixed data. Extracting useful actions from a critic can itself limit performance \citep{park2024bottleneck}. Critic errors complicate this step because predicted values and action gradients can both be misleading \citep{fujimoto2018,doro2020}.
+Offline reinforcement learning must turn estimated values into useful actions. Policy extraction can limit performance \citep{park2024bottleneck}, while function approximation creates errors in values and action gradients \citep{fujimoto2018,doro2020}. A high extraction objective need not imply a high true return.
 
-Flow Q-Learning (FQL) trains a student to maximize critic values while distilling a behavior flow \citep{park2025fql}. Its Implicit Flow Q-Learning (IFQL) baseline instead ranks behavior candidates. Comparing these extraction rules bundles the explicit penalty, optimization procedure, and training budget. A smaller return drop may also reflect a lower clean baseline.
+Flow Q-Learning (FQL) trains a one-step student with value maximization and distillation from a behavior flow \citep{park2025fql}. Its Implicit Flow Q-Learning (IFQL) baseline instead ranks flow-generated candidates. A direct comparison bundles the explicit teacher penalty, available actions, initialization, and optimization procedure. We study these extraction mechanisms with frozen critics, not complete FQL and IFQL algorithms.
 
-We therefore ask:
+Our research question is:
 \begin{quote}
-\textbf{How do behavior regularization and actor training budget affect policy extraction performance and sensitivity to critic error?}
+\textbf{How do teacher regularization and local geometry affect policy extraction and true return under critic error?}
 \end{quote}
-We test whether the same penalty affects ranking and student learning differently, then track objective gaps and returns as the student trains longer. Known true values isolate extraction from critic learning. This is not a benchmark of complete FQL and IFQL algorithms.
+We distinguish \emph{where the objective points globally} from \emph{where finite extraction actually goes}. Objective gaps and true returns against each condition's numerical reference connect controlled errors to a fitted-critic boundary test.
 
-Our contributions are empirical and diagnostic:
-\begin{enumerate}
-\item Paired factorial controls cross extraction rule with explicit teacher regularization. A continuous reference diagnoses remaining objective gaps.
-\item The penalty's effect depends on extraction rule, training budget, and error condition. Ranking results alone do not explain student stability.
-\item Matched trajectories separate perturbed-performance gains from changes in baseline-relative sensitivity. Smaller drops need not mean better policies.
-\end{enumerate}
+\paragraph{Contributions.}
+First, paired controls and a mode-distance sweep test objective preference and finite-candidate departures from center-score predictions. Second, independent updates and a landscape intervention test local attraction, retaining differences from neural training. Third, fitted critics test the explanation's boundary: reliable ranking coexists with optimization gaps and an anchoring cost. These are controlled empirical contributions.
 
 \paragraph{Relation to prior work.}
-Prior work studies generative extraction \citep{hansen2023idql}, inference-time reranking \citep{lin2026decoupling}, and behavioral anchoring versus improvement \citep{choi2026onestep}. Our contribution is a controlled diagnostic study, not a new extraction algorithm.
+Our diagnostics complement generative extraction \citep{hansen2023idql}, inference-time reranking \citep{lin2026decoupling}, and studies of anchoring versus improvement \citep{choi2026onestep}. We do not propose a new extraction algorithm.
 
 \clearpage
-\section{Controlled design and evaluation}
+\section{Controlled design and diagnostic quantities}
 \label{sec:design}
 
-\paragraph{Task and behavior data.}
-Each episode has one action, so true action value equals deterministic reward. States $s\in\{0,1,2\}$ are equally likely, actions lie in $[-2,2]$, and
+\paragraph{Task and offline data.}
+States $s\in\{0,1,2\}$ have equal weight, actions lie in $[-2,2]$, and episodes terminate after one action. True value is
 \begin{equation}
-q_*(s,a)=0.1+0.9\exp\!\left[-\frac{(a-g_s)^2}{2(0.20)^2}\right]
-              +0.4\exp\!\left[-\frac{(a-b_s)^2}{2(0.25)^2}\right],
+q_*(s,a)=.1+.9\exp\!\left[-\frac{(a-g_s)^2}{2(.20)^2}\right]
+              +.4\exp\!\left[-\frac{(a-b_s)^2}{2(.25)^2}\right],
 \label{eq:truth}
 \end{equation}
-with $g=(-.9,.9,-.6)$ and $b=(.9,-.9,.7)$. Each seed supplies 1,000 actions per state: truncated Gaussians of standard deviation $.20$ around $g_s$ and $b_s$, with weights $.40$ and $.56$, plus a $.04$ uniform component.
+where $g=(-.9,.9,-.6)$ and $b=(.9,-.9,.7)$ are good and bad mode centers. Each seed has 1,000 actions per state: truncated Gaussians with standard deviation $.20$ at $g_s,b_s$, weighted $.40,.56$, and a $.04$ uniform component. Geometry variants scale both centers around their midpoint by $.75,1,1.25$, retaining all widths. New geometries refit the flow and initialization with matched random streams.
 
-\paragraph{Shared flow and fixed errors.}
-A behavior flow learns the velocity target $a_{\mathcal D}-z$ on paths $x_t=(1-t)z+ta_{\mathcal D}$, with $z\sim\mathcal N(0,1)$ and $t\sim\mathrm{Unif}[0,1]$. Twenty Euler steps and final clipping produce the teacher $a_T=\mu_\theta(s,z)$. After training, the flow stays frozen. We set $\widehat q_\lambda=q_*+e_\lambda$ using either
-\begin{align}
-e_\delta(s,a)&=\delta\exp[-(a-b_s)^2/(2\cdot .06^2)],\label{eq:local}\\
-e_\sigma(s,a)&=\frac{\sigma}{\sqrt{64}}\sum_{j=1}^{64}
- [u_{sj}\cos(\nu_{sj}a)+v_{sj}\sin(\nu_{sj}a)],\label{eq:smooth}
-\end{align}
-where $u,v$ are independent standard normals and $\nu\sim\mathcal N(0,.20^{-2})$. Local strengths are $\delta\in\{0,.2,.4,.5,.6,.8,1\}$; smooth strengths are $\sigma\in\{0,.05,.1,.2,.3,.45,.6\}$. Fourier coefficients stay fixed across strengths within a seed. Local and smooth errors are separate scenarios, not a matched intervention on error shape alone.
-
-\paragraph{Extraction rule by explicit penalty.}
-For both rules, define
+\paragraph{Flow, student, and common objective.}
+A behavior flow learns velocity $a_{\mathcal D}-z$ on $x_t=(1-t)z+ta_{\mathcal D}$, with $z\sim\mathcal N(0,1)$ and uniform $t\in[0,1]$. Its clipped 20-step Euler output is $a_T=\mu_\theta(s,z)$. The student is $a_S=\mu_\omega(s,z)$ with a $2\tanh$ output. Both use two width-64 SiLU hidden layers. Adam uses learning rate $.001$ and batch 128; flow training and pure distillation take 6,000 and 2,500 updates. The flow then stays frozen. For either extraction rule, define
 \begin{equation}
-F_{\lambda,\alpha}(s,a;a_T)=\widehat q_\lambda(s,a)-\alpha(a-a_T)^2,
-\qquad \alpha\in\{0,1\}.
+F_\alpha(s,a;a_T)=\widehat q(s,a)-\alpha(a-a_T)^2.
 \label{eq:objective}
 \end{equation}
-The student maximizes $\mathbb E_{s,z}F_{\lambda,\alpha}(s,\mu_\omega(s,z);a_T)$ by gradient updates to $\omega$ only. Ranking returns $\arg\max_{a_i:i\leq32}F_{\lambda,\alpha}(s,a_i;a_T)$, where $a_i=\mu_\theta(s,z_i)$ and $a_T=a_1$. The student uses the same $z_1$.
-\begin{center}
-\begin{tabular}{lll}
+The student maximizes $\mathbb E F_\alpha(s,\mu_\omega(s,z);a_T)$, updating only $\omega$. Ranking maximizes the same $F_\alpha$ over 32 frozen-flow candidates; the first candidate is $a_T$ and shares the student's noise. Main controls use $\alpha=0,1$. Removing the explicit penalty retains the distilled initialization; ranking always retains its finite-candidate restriction.
+
+\paragraph{Fixed analytic errors.}
+We set $\widehat q=q_*+e$, with a local bump $e_\delta(s,a)=\delta h_s(a)$, $h_s(a)=\exp[-(a-b_s)^2/(2\cdot .06^2)]$, or a smooth field
+\begin{equation}
+e_\sigma(s,a)=\frac{\sigma}{\sqrt{64}}\sum_{j=1}^{64}
+ [u_{sj}\cos(\nu_{sj}a)+v_{sj}\sin(\nu_{sj}a)].
+\end{equation}
+Here $u,v\sim\mathcal N(0,1)$, $\nu\sim\mathcal N(0,.20^{-2})$, fixed across strengths within a seed. Original sweeps use $\delta=0,.2,.4,.5,.6,.8,1$ and $\sigma=0,.05,.1,.2,.3,.45,.6$. The two error families are separate scenarios, not matched shape-only interventions.
+
+\paragraph{Two diagnostic comparisons.}
+A continuous numerical maximizer $a^{\rm ref}$ of each condition's own $F_\alpha$ gives
+\begin{equation}
+G_m=\mathbb E[F_\alpha(s,a^{\rm ref};a_T)-F_\alpha(s,a_m;a_T)],
+\qquad D_m=J_m-J_{\rm ref},\quad J_m=\mathbb E[q_*(s,a_m)].
+\label{eq:diagnostics}
+\end{equation}
+The reference includes every evaluated action as feasible. Thus $G_m\geq0$ measures objective accuracy, while $D_m$ is signed. It is not a nonnegative loss or a causal attribution. Each penalty has its own reference. Grid certificates bound objective error by $Mh^2/8$ when $|F''|\leq M$; doubled-resolution checks assess numerical stability.
+
+\begin{table}[h]
+\centering\small
+\caption{Paired cohorts. Groups are held-out noise/candidate groups per state. Comparisons use the same inputs within each cohort, not differences of unpaired cohort means.}
+\begin{tabular}{@{}lrrl@{}}
 \toprule
- & $\alpha=0$ & $\alpha=1$ \\
+Study & Seeds & Groups & Main intervention \\
 \midrule
-Neural learning & Unpenalized student & FQL-style student \\
-Candidate ranking & IFQL-style ranking & Regularized ranking \\
+Original controls / budgets & 20 & 2,000 & Rule, penalty, guidance budget \\
+Boundary sweep & 20 & 2,000 & Penalty, peak height, mode distance \\
+Local mechanism study (A) & 20 & 256 & Independent updates, landscape \\
+Frozen fitted critics (C) & 10 & 256 & Critic sample size, extraction \\
 \bottomrule
 \end{tabular}
-\end{center}
-Ranking retains its finite-candidate restriction at either $\alpha$. The unpenalized student still inherits a teacher-derived initialization. Thus the design isolates the explicit penalty within each rule; it does not equate every behavioral constraint across rules.
+\end{table}
 
-\paragraph{Training, pairing, and budgets.}
-The flow and student each have two width-64 SiLU layers; the student bounds actions with a $2\tanh$ output. Adam uses learning rate $.001$ and batch size 128. Flow training and pure student distillation use 6,000 and 2,500 updates. Each critic/penalty condition restarts from the same distilled weights and a fresh optimizer, with paired training inputs. Guidance budgets $T=0,300,1200,6000,12000$ are recorded for clean, local $\delta=.6$, and smooth $\sigma=.3$ critics. All 13 distinct critic conditions have $T=1200$ controls. Adam continues across checkpoints; no checkpoint is selected by true return. The first 1,200 batches exactly reproduce the earlier penalized trajectories.
-
-\paragraph{Outcomes and inference.}
-We evaluate 2,000 held-out candidate groups per state, average states equally, then average seeds 1001 to 1020. All rules and budgets share these inputs. True return is $J=\mathbb E[q_*(s,a)]$. A rule's drop is $L_{m,\alpha,T}(\lambda)=J_{m,\alpha,T}(0)-J_{m,\alpha,T}(\lambda)$, always using the same penalty and budget for its clean baseline. We resample 20 complete seeds jointly 10,000 times, using bootstrap seed 2026. Reported 95\% percentile intervals are pointwise, without multiplicity adjustment.
+We average states equally and resample complete paired seeds 10,000 times, with bootstrap seed 2026. Intervals are pointwise 95\% percentile intervals. A and C use the first 256 groups selected by index; C uses seeds 1001 to 1010, the other studies 1001 to 1020. No seed or checkpoint is selected by true return.
 
 \clearpage
-\section{The penalty's effect depends on the extraction rule}
-\label{sec:penalty}
+\section{Regularization changes objective preference}
+\label{sec:preference}
 
-\begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{figures/factorial_controls.pdf}
-\caption{The four factorial cells under shared critic errors. Students receive 1,200 guidance updates. Solid lines are students; dashed lines are ranking. Blue denotes $\alpha=1$, gold $\alpha=0$. Shading shows pointwise 95\% seed-bootstrap intervals.}
-\label{fig:factorial}
-\end{figure}
+\paragraph{First separate the penalty from the extraction rule.}
+Table~\ref{tab:factorial} crosses extraction rule with the explicit penalty. At $\delta=.6$, its ranking effect is \RankingPenalty{} \RankingPenaltyCI{}, versus \StudentPenaltyShort{} \StudentPenaltyShortCI{} for the student. The latter gives no clear evidence of a gain at this budget, not an equivalence result. Ranking protection alone cannot explain student stability. Anchoring also lowers clean returns.
 
 \begin{table}[h]
 \centering\small
-\caption{Mean true returns in representative conditions, using the same paired cohort as every other result in this report. Students use $T=1200$.}
+\caption{True returns in the original 20-seed cohort. Students receive 1,200 guidance updates. Ranking and students share each penalty's objective.}
 \label{tab:factorial}
-\input{generated/factorial_table}
+\input{generated/mechanism_factorial}
 \end{table}
 
-\paragraph{Ranking gains substantial local protection.}
-Without the penalty, ranking return falls from $0.9933$ with a clean critic to $0.5277$ at $\delta=.6$. The better and worse mode centers have true values near $1.0$ and $.5$, so a ranking reversal is expected near $\delta=.5$. Good candidates are available; the biased score can select the wrong mode. Adding the penalty raises local return to $0.7019$. Its paired effect on actual perturbed return is \RankingPenaltyLocal{} \RankingPenaltyLocalCI{}. The penalty can therefore prevent this local ranking collapse without neural actor training. It also lowers clean ranking quality to $0.7006$ by anchoring selection to potentially suboptimal teacher actions.
-
-\paragraph{The student does not show the same benefit at this budget.}
-At $\delta=.6$, the student returns \JLocalZeroShort{} without the penalty and \JLocalOneShort{} with it. The paired penalty effect is \PenaltyLocalShort{} \PenaltyLocalShortCI{}. This interval provides no clear evidence of a perturbed-return gain; it is not an equivalence test. The ranking penalty effect exceeds the student penalty effect by \RuleInteractionLocal{} \RuleInteractionLocalCI{}, computed directly within seeds.
-
-The clean student baseline also changes: \JCleanZeroShort{} without the penalty versus \JCleanOneShort{} with it. The local drops are consequently \LLocalZeroShort{} and \LLocalOneShort{}, despite very similar perturbed returns. The much smaller penalized drop cannot be interpreted as a comparable gain in local action quality. This is why the ranking intervention alone cannot explain the original student's apparent stability.
-
-\paragraph{Smooth error shows a different tradeoff.}
-At $\sigma=.3$, the student penalty effect is \PenaltySmoothShort{} \PenaltySmoothShortCI{}. The ranking effect is \RankingPenaltySmooth{} \RankingPenaltySmoothCI{}. Both clean policies also perform worse with the penalty. Figure~\ref{fig:factorial} therefore supports condition-dependent effects, not a universal ranking of penalized and unpenalized extraction. The two error families differ in sign, location, and geometry, so their contrast does not identify a single causal property of the error.
-
-\clearpage
-\section{Training budget changes the comparison}
-\label{sec:budget}
-
-\paragraph{A common objective reference.}
-For each seed, critic, and $\alpha$, let $a^{\mathrm{ref}}_{\lambda,\alpha}(s,a_T)$ approximately maximize Eq.~\eqref{eq:objective} over $[-2,2]$. We measure
+\paragraph{A quantitative center comparison.}
+For fixed $s$, teacher $t=a_T$, and centers $g,b$, the bad center outranks the good center exactly when $\delta>\delta_c$, where
 \begin{equation}
-G_{\alpha,T}(\lambda)=\mathbb E\!\left[
- F_{\lambda,\alpha}(s,a^{\mathrm{ref}}_{\lambda,\alpha};a_T)
- -F_{\lambda,\alpha}(s,a_{S,T};a_T)\right].
-\label{eq:gap}
+\delta_c(t,\alpha)=
+\frac{q_*(s,g)-q_*(s,b)+\alpha[(b-t)^2-(g-t)^2]}{h_s(b)-h_s(g)}.
+\label{eq:threshold}
 \end{equation}
-The reference is fixed across budgets and includes all evaluated actions. With $|F''|\leq M$, grid error is at most $Mh^2/8$ for spacing $h$; refinement can only improve it. Each $\alpha$ has its own reference objective. The reference measures objective accuracy, not computational efficiency.
+For $t=g$ and separated peaks, $\delta_c\approx .5+\alpha(b-g)^2$. Its use for actual extraction is a testable approximation. We test 11 penalty values, 13 peak heights, and three geometries. Students use $\alpha=0,.02,.04,.08,1$ and $\delta=0,.55,.6,.7$ at 1,200 updates.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\linewidth]{figures/training_budgets.pdf}
-\caption{Student trajectories: true return (top) and gap to each penalty's own objective (bottom). The horizontal scale is symmetric logarithmic; shading gives pointwise 95\% intervals. $T=0$ follows distillation and precedes critic guidance.}
-\label{fig:budgets}
+\includegraphics[width=\linewidth]{figures/mechanism_boundary.pdf}
+\caption{State 0, $\alpha=.04$, teachers within .3 of the good center. Curves are 20-seed means; the bad window is within .3 of $b_s$. Vertical lines mark teacher-threshold medians with equal seed weight. Reference and ranking shift with distance; students do not follow the same switch.}
+\label{fig:boundary}
 \end{figure}
 
-\begin{table}[h]
-\centering\small
-\caption{Paired changes from 1,200 to 12,000 guidance updates. $\Delta F=G_{1200}-G_{12000}$ because the reference is fixed. All mean changes are positive; intervals are pointwise.}
-\label{tab:changes}
-\input{generated/training_changes_table}
-\end{table}
+Equal-seed-weighted median thresholds are $.5709,.6271,.7003$ for distances $1.35,1.80,2.25$. The reference's first 50\% crossings lie in $(.550,.575]$, $(.625,.650]$, and $(.700,.800]$. The distance dependence transfers without fitting observed switches. Ranking can switch later if candidates miss the narrow peak. At the shortest distance and $\delta=.6$, reference/ranking bad-mode probabilities are 96.57\%/72.93\%, versus 0\% for the student. Global preference does not determine finite neural extraction.
 
-\paragraph{More training improves average performance in these conditions.}
-All six comparisons improve both the mean objective and mean true return (Table~\ref{tab:changes}). Every seed improves its objective. Return nevertheless declines in 3/20 unpenalized local runs and 1/20 penalized smooth runs; the other four comparisons have no such declines. The mean results do not support the claim that longer optimization of these erroneous critics generally harms true return.
-
-\paragraph{Penalty effects change with budget.}
-At 12,000 updates, the local penalty effect on return is \PenaltyLocalLong{} \PenaltyLocalLongCI{}; under smooth error it is \PenaltySmoothLong{} \PenaltySmoothLongCI{}. Paired changes in the penalty effect across budgets are \BudgetInteractionLocal{} \BudgetInteractionLocalCI{} and \BudgetInteractionSmooth{} \BudgetInteractionSmoothCI{}, respectively. These direct contrasts support budget-dependent penalty effects.
+\paragraph{Budgets and sensitivity remain distinct.}
+In the full original cohort, the unpenalized local student's return rises from \FullLocalShort{} to \FullLocalLong{} between 1,200 and 12,000 updates, despite a global-reference return near $.5$. Its clean-baseline drop grows from \FullDropShort{} to \FullDropLong{} because the clean policy improves faster. More training is not generally harmful in these trajectories. Under smooth $\sigma=.3$, the 12,000-step penalty effect is instead \SmoothPenaltyLong{} \SmoothPenaltyLongCI{}, retaining a substantial cost of anchoring.
 
 \clearpage
-\section{Interpreting sensitivity alongside performance}
-\label{sec:interpretation}
+\section{A: local attraction and a landscape intervention}
+\label{sec:mechanism}
 
-A drop from a clean baseline answers a different question from perturbed return. For a fixed rule, penalty, and error condition, its change across budgets satisfies
+\paragraph{Independent action updates.}
+Each evaluation action is optimized separately from its distilled output, without shared parameters. This is a diagnostic, not a generalizing policy. Projected gradient ascent (PG; rates $.001,.005$) and action-wise Adam ($.001,.01$) use checkpoints 0, 300, 1,200, 6,000, and 12,000. Controls cross $\delta=0,.6$ and $\alpha=0,.04,1$ across three geometries. These are sensitivity controls, not equal-compute neural comparisons. Narrow neural runs reuse saved original-geometry long trajectories for $\alpha=0,1$; others use initial and 1,200-step snapshots.
+
+At the original distance, $\delta=.6$, $\alpha=0$, PG $.005$ reaches return \APGLong{} \APGLongCI{} at 12,000 steps; Adam $.001$ reaches \AAdamShort{} at 1,200. Both agree in mode classification with a scalar gradient-flow basin reference. Yet PG's global objective gap remains \APGGap{}. In all three geometries, none of the four independent settings enters the bad window from the good-teacher subgroup by 12,000 steps. Local attraction can therefore produce stability without an explicit penalty or shared neural parameters.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/mechanism_landscape.pdf}
+\caption{A, original geometry, $\delta=.6$, $\alpha=0$. Top: state-0 landscapes match both center scores and favor the bad mode globally. Bottom: three-state mean returns with seed intervals; vertical ranges differ. Two action-update settings are plotted; all four are retained. Update counts do not imply equal compute.}
+\label{fig:landscape}
+\end{figure}
+
+\paragraph{Match center scores, change the intervening landscape.}
+Let $v_g=\widehat q(s,g_s)$, $v_b=\widehat q(s,b_s)$ from the narrow critic and $c=.1$. The broad critic is
 \begin{equation}
-L_{T_2}(\lambda)-L_{T_1}(\lambda)
-=\underbrace{J_{T_2}(0)-J_{T_1}(0)}_{\text{clean-policy improvement}}
- -\underbrace{\big[J_{T_2}(\lambda)-J_{T_1}(\lambda)\big]}_{\text{perturbed-policy improvement}}.
-\label{eq:dropchange}
+\widehat q_B(s,a)=c+(v_b-c)\exp[-(a-b_s)^2/(2\tau_s^2)],
+\qquad \tau_s^2=-\frac{(b_s-g_s)^2}{2\log[(v_g-c)/(v_b-c)]}.
+\label{eq:broad}
 \end{equation}
-This identity distinguishes deterioration of the perturbed policy from faster progress of the clean policy.
+It matches both center scores and keeps its global maximum at $b_s$, while removing the good local maximum. This intervention uses original geometry and $\alpha=0$, with identical initialization and guidance inputs. At 300 updates, all evaluated neural outputs lie in the bad window. At 12,000, return is \ABroadLong{}, versus \ANarrowLong{} under the narrow critic. The paired landscape effect is \ALandscapeEffect{} \ALandscapeEffectCI{}; the broad objective gap is only \ABroadGap{}.
 
-For the unpenalized student at local $\delta=.6$, return improves from \JLocalZeroShort{} to \JLocalZeroLong{} as guidance increases from 1,200 to 12,000 updates. Its drop nevertheless grows from \LLocalZeroShort{} to \LLocalZeroLong{}. Clean return improves by \GainCleanZero{}, while perturbed return improves by only \GainLocalZero{}. Thus the drop increases by \DropChangeLocalZero{}: the clean policy improves much faster, even though the perturbed policy also improves. A drop-only plot would obscure this distinction.
+\paragraph{What this identifies.}
+The intervention changes the full curve, error magnitude, and candidate rankings. It demonstrates landscape dependence, not a gradient-only effect. Neural dynamics also differ from scalar attraction: in the narrow good-teacher subgroup, the student's bad-window probability reaches \ANarrowGoodBadPct{} \ANarrowGoodBadPctCI{} at 12,000 updates. The broad PG $.001$ run still returns only \ASlowBroad{} at that budget while traversing low true values. These mechanisms remain distinct.
 
-For the penalized local student, the direction differs. Perturbed return improves by \GainLocalOne{}, exceeding the clean improvement of \GainCleanOne{}, so its drop shrinks by $0.0078$. At $T=0$, all conditions have the same return, \JCleanZeroInit{}, and exactly zero drop because the policy has not used the critic. Zero sensitivity here is compatible with weak policy quality. We therefore retain drops as a measure of baseline-relative sensitivity, while reporting actual returns as the primary performance measure.
+\clearpage
+\section{C: a boundary test with frozen fitted critics}
+\label{sec:learned}
+
+For ten seeds, fit critics to nested sets of 100 or 1,000 behavior actions per state, with rewards $q_*+\epsilon$, $\epsilon\sim\mathcal N(0,.1^2)$. Each critic with two width-64 SiLU hidden layers uses 6,000 Adam updates, rate $.001$, batch 128, then freezes. Noise, initialization, candidates, and guidance inputs are paired. The flow retains 1,000 actions/state. No bump or validation-based checkpoint selection is used.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/mechanism_learned.pdf}
+\caption{C: fitted critics do not reproduce the narrow-peak ranking collapse. Solid curves are neural trajectories with pointwise 95\% intervals over ten seeds; dashed lines are each penalty's fixed candidate-ranking return.}
+\label{fig:learned}
+\end{figure}
+
+\paragraph{Reliable ranking despite fitting error.}
+For 100 and 1,000 samples, grid value MSE is \CHundredMSE{} and \CThousandMSE{}; action-gradient MSE is \CHundredGradMSE{} and \CThousandGradMSE{}. Yet all 60 statewise center comparisons favor the good mode. Unpenalized ranking returns \CHundredRank{} and \CThousandRank{}, near its continuous references. Identical candidates give coverage loss $.00678$ at both sizes; ranking loss is only \CHundredRankingLoss{} and \CThousandRankingLoss{}. Global fitting error need not imply unreliable candidate ranking.
+
+\paragraph{Optimization gaps now accompany unrealized improvement.}
+At 1,000 samples and $\alpha=0$, student return rises from \CThousandShort{} to \CThousandLong{} between 1,200 and 6,000 updates; its gap falls from \CThousandGapShort{} to \CThousandGapLong{}. Unlike A, the reference has nearly optimal true return. The student's return difference is \CThousandDeficit{} \CThousandDeficitCI{}. Independent PG ($.005$ with backtracking) reaches only \CThousandPointPG{}, also differing from neural training.
+
+\paragraph{Anchoring can limit useful improvement.}
+At 1,000 samples and 6,000 updates, the $\alpha=1$ student returns \CThousandPenaltyLong{}, a paired effect of \CPenaltyEffect{} \CPenaltyEffectCI{}. The 100-sample result is similar. Other penalty strengths were not optimized. C does not reproduce the synthetic ranking failure.
 
 \section{Discussion, limits, and conclusion}
 
-\paragraph{What the controls identify.}
-The explicit penalty is the only intervention within each paired extraction rule, so its conditional effect is directly measurable. A raw student-versus-ranking comparison still bundles a finite candidate set, a neural function class, and a training procedure. The local ranking benefit does not transfer unchanged to the student. In addition, increasing training budget changes both clean and perturbed policies. An apparent robustness ordering depends on which of these outcomes is being compared.
+\paragraph{Connecting A and C.}
+A's narrow student has $D_m>0$: local extraction preserves higher true return than its global objective reference. Changing the landscape enables approach to that low-return solution. In unpenalized C, $D_m<0$: finite extraction leaves a useful target unrealized. This does not establish that longer training generally helps or harms return; the original mean trajectories improve under both error families.
 
-\paragraph{Remaining objective gaps.}
-At local $\delta=.6$, the unpenalized student's gap falls from \GLocalZeroShort{} to \GLocalZeroLong{}; the penalized gap falls from \GLocalOneShort{} to \GLocalOneLong{}. Budget explains part, but not all, of the initial gap. For $\alpha=0$, the objective depends only on state and action. The same architecture can approximate a statewise constant maximizer by ignoring noise. A constructed float32 network attains the reference within $2.9\times10^{-13}$ across all 260 critic instances. This rules out a simple representation barrier at the measured precision. It does not separate local optimization, training-path, and sampling effects, or extend to the teacher-dependent $\alpha=1$ optimum.
-
-\paragraph{Scope and reproducibility.}
-This task has three states and scalar actions; two states have mirrored reward geometry. It omits learned critics, Bellman error propagation, sequential distribution shift, and high-dimensional action structure. Twenty seeds quantify variation within this task, not diversity across tasks. Only two penalty values and three long-budget conditions are tested. The local bump targets a known suboptimal mode. At mode centers, the $\alpha=1$ switching penalty exceeds every tested bump height, so protection of good-mode teachers is expected. Smooth fields vary randomly. These choices limit generalization.
-
-All results use one regenerated paired cohort, with exact 1,200-step replays of 260 penalized trajectories. Model and array audits pass; 5,280 summary estimates were independently recomputed. Reference objective error is bounded by $2.47\times10^{-7}$; doubling grid resolution changes mean reference return by at most $3.28\times10^{-8}$. This does not identify the true return of a nearly tied maximizer, particularly near local $\delta=.5$. The long-budget local condition uses $.6$. Code and build instructions accompany the report.
+\paragraph{Scope and verification.}
+This scalar bandit has three states, two mirrored. C fits immediate rewards, not Bellman targets, using one architecture and two data sizes. Reference certificates are below $2.5\times10^{-7}$ (analytic) and $1.9\times10^{-6}$ (C), bounding objectives, not true return near ties. Weight audits, 31 passing tests, and independent seed-level checks support the results.
 
 \paragraph{Conclusion.}
-In this controlled setting, explicit teacher regularization and actor training budget jointly shape extraction quality and measured sensitivity to critic error. The penalty protects ranking from one local failure, but its student benefit is conditional. Longer training improves mean true return even when baseline-relative drops increase. These results motivate evaluating penalties, budgets, absolute returns, and objective gaps together before attributing robustness to an extraction mechanism.
+Regularization and local extraction can preserve good actions or restrict useful improvement. Their effects require objective references and true returns to be evaluated together.
 
 \clearpage
-\begin{thebibliography}{9}
-\bibitem[Choi et~al.(2026)]{choi2026onestep}
-Soohyun Choi, Seonvin Cho, and Songnam Hong.
-\newblock Is one step enough for offline policy improvement?
-\newblock \emph{arXiv preprint arXiv:2609.03842v2}, 2026.
-\newblock \url{https://arxiv.org/abs/2609.03842v2}.
-
-\bibitem[D'Oro and Ja\'skowski(2020)]{doro2020}
-Pierluca D'Oro and Wojciech Ja\'skowski.
-\newblock How to learn a useful critic? Model-based action-gradient-estimator policy optimization.
-\newblock In \emph{Advances in Neural Information Processing Systems}, 33, 2020.
-\newblock \url{https://arxiv.org/abs/2004.14309}.
-
-\bibitem[Fujimoto et~al.(2018)]{fujimoto2018}
-Scott Fujimoto, Herke van Hoof, and David Meger.
-\newblock Addressing function approximation error in actor-critic methods.
-\newblock In \emph{Proceedings of the 35th International Conference on Machine Learning}, PMLR 80:1587--1596, 2018.
-\newblock \url{https://proceedings.mlr.press/v80/fujimoto18a.html}.
-
-\bibitem[Hansen-Estruch et~al.(2023)]{hansen2023idql}
-Philippe Hansen-Estruch, Ilya Kostrikov, Michael Janner, Jakub Grudzien Kuba, and Sergey Levine.
-\newblock IDQL: Implicit Q-learning as an actor-critic method with diffusion policies.
-\newblock \emph{arXiv preprint arXiv:2304.10573}, 2023.
-\newblock \url{https://arxiv.org/abs/2304.10573}.
-
-\bibitem[Lin et~al.(2026)]{lin2026decoupling}
-Xuyao Lin, Yixiang Shan, Jinru Duan, Tao Yang, Xinyu Zhao, Runyu Lei, Yiming Zhao, Jiaxin Fan, Zongbao Feng, and Peng Jia.
-\newblock Decoupling policy extraction for offline reinforcement learning.
-\newblock \emph{arXiv preprint arXiv:2608.20909}, 2026.
-\newblock \url{https://arxiv.org/abs/2608.20909}.
-
-\bibitem[Park et~al.(2024)]{park2024bottleneck}
-Seohong Park, Kevin Frans, Sergey Levine, and Aviral Kumar.
-\newblock Is value learning really the main bottleneck in offline RL?
-\newblock In \emph{Advances in Neural Information Processing Systems}, 37, 2024.
-\newblock \url{https://arxiv.org/abs/2406.09329}.
-
-\bibitem[Park et~al.(2025)]{park2025fql}
-Seohong Park, Qiyang Li, and Sergey Levine.
-\newblock Flow Q-learning.
-\newblock In \emph{Proceedings of the 42nd International Conference on Machine Learning}, PMLR 267:48104--48127, 2025.
-\newblock \url{https://proceedings.mlr.press/v267/park25f.html}.
-\end{thebibliography}
+\input{references}
 \end{document}

@@ -1,0 +1,287 @@
+---
+title: "从期中汇报到当前报告：FQL 项目进展同步"
+subtitle: "新增实验、解释变化，以及 A 与 C 如何连接"
+author: "Haibei Zhao"
+date: "2026-12-09"
+lang: "zh-CN"
+output:
+  html_document:
+    self_contained: true
+    toc: true
+    toc_depth: 2
+    number_sections: false
+    theme: null
+    highlight: null
+    mathjax: null
+    fig_caption: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.align = "center", dev = "png", dpi = 160)
+```
+
+<style>
+body { color:#263b4b; background:#f5f8fb; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; line-height:1.85; font-size:16px; }
+.main-container, body > .container-fluid { max-width:940px; margin:32px auto; padding:35px 42px; background:white; }
+body > :not(.main-container):not(.container-fluid):not(script):not(style) { max-width:940px; margin-left:auto; margin-right:auto; }
+h1,h2,h3 { color:#075781; line-height:1.4; }
+h1.title { border-top:6px solid #075781; padding-top:22px; }
+h1:not(.title) { font-size:1.65em; margin-top:2em; }
+h2 { font-size:1.28em; margin-top:1.7em; }
+h3 { font-size:1.1em; }
+p { margin:0.8em 0; }
+table { border-collapse:collapse; width:100%; margin:20px 0; font-size:0.93em; }
+th { background:#edf3f7; color:#174d6d; }
+th,td { padding:10px 12px; border-bottom:1px solid #dae3ea; text-align:left; vertical-align:top; }
+blockquote,.keypoint { background:#edf3f7; border-left:4px solid #075781; margin:22px 0; padding:12px 18px; }
+.formula { padding:15px 20px; margin:16px 0; background:#f1f5f8; border:1px solid #dbe5ec; border-radius:6px; text-align:center; font-size:1.1em; overflow-wrap:anywhere; }
+code { background:#edf2f6; padding:2px 5px; border-radius:3px; font-size:0.9em; overflow-wrap:anywhere; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#f1f5f8; padding:14px; }
+a { color:#075781; }
+img { max-width:100%; height:auto; }
+.caption,.note { color:#586d7c; font-size:0.9em; }
+#TOC { padding:14px 20px; border:1px solid #dbe5ec; background:#f8fafc; margin:26px 0; }
+#TOC ul { padding-left:22px; }
+@media(max-width:700px) { body { font-size:15px; padding:0 10px; } .main-container, body > .container-fluid { padding:20px 12px; margin:12px auto; } table { display:block; overflow-x:auto; } }
+@media print { body { background:white; font-size:11pt; } .main-container { margin:0; padding:0; } #TOC { display:none; } h1,h2,h3 { page-break-after:avoid; } table,figure { page-break-inside:avoid; } }
+</style>
+
+Lezhi，这份说明同步一下我们从期中到当前 final report 的变化，重点是原有实验之后补了什么，以及这些结果怎样改变了文章的解释。
+
+**最重要的变化是：我们现在把“目标偏向哪里”“提取过程实际到达哪里”和“动作的真实价值”分开研究。** 原来的 FQL 与 IFQL 比较仍是起点。后续增加的对照，让我们能够更具体地解释差异，也看到了原先解释的适用边界。
+
+## 1. 对照的是哪几个阶段？
+
+期中部分主要围绕 FQL 原文展开，包括 flow teacher、one-step student、distillation 和 Q guidance，以及不同 policy extraction 方法的动机。这一部分按此前汇报讨论概括。
+
+此后，我们已有研究问题、实验提案和 final presentation。你写的原始实验代码构成了后续扩展的基础：在三状态、一维动作的一步任务中，共享 BC flow 和受扰动 critic，比较 FQL-style student 与 IFQL-style best-of-N。原有的局部高估、平滑随机误差、候选损失分解和敏感性分析都已完成，并不是最近才新增。
+
+因此，下面同时区分两件事：**相较期中的研究推进，以及相较原始实验的新增内容。** 后续代码使用独立运行目录，保留原始实验和汇报材料。
+
+| 维度 | 期中或原始实验阶段 | 当前版本增加的内容 |
+|---|---|---|
+| 研究目标 | 理解原文，并比较两种提取方式的敏感性 | 解释目标偏好、局部地形与有限提取如何共同影响真实回报 |
+| 比较方式 | Student 有 teacher 惩罚，普通排序没有同样的显式惩罚 | 形成提取规则与显式罚项的四格对照 |
+| 评价参照 | 真实回报、自身基线降幅、候选 oracle | 增加各自目标的连续数值参照、目标差距及相对参照的回报差 |
+| 训练预算 | 主比较使用 1,200 步 guidance | 记录到 12,000 步的配对轨迹，检查目标与真实回报如何共同变化 |
+| 模式几何 | 固定模式距离 | 扫描 alpha 与 delta，并验证两组新模式间距 |
+| 机制证据 | 排名损失、动作偏移和梯度诊断 | 新增独立动作优化、局部吸引域和地形干预 |
+| Critic 来源 | 解析真值加人为控制的误差 | 增加从带噪数据训练后冻结的 critic |
+| 结论定位 | 讨论两种方法在不同误差下谁下降更多 | 解释差异成立的条件，不给出普遍的算法优劣排序 |
+
+## 2. 原始实验留下的关键问题
+
+原有结果显示：局部高估可以使 IFQL-style 排序选错已有候选；student 在这组条件下的变化相对较小。但这还不足以说明差异究竟来自哪一部分。
+
+第一，student 有显式 teacher 惩罚，普通排序没有，直接比较把目标与求解方式混在一起。第二，student 接受有限步训练，排序则直接在候选集合中取最大值，两者实现目标的程度可能不同。第三，较小的自身基线降幅，不一定对应较高的受扰动回报。第四，人为构造的窄高估峰，也不一定代表从数据学出的 critic 误差。
+
+后续新增实验就是逐项处理这些问题。它们没有推翻原始测量，而是收紧了能够从测量中推出的解释。
+
+## 3. 原始实验之后具体增加了什么？
+
+### 3.1 对齐提取目标，并加入连续数值参照
+
+现在对 student 和候选排序都使用同一个形式的目标：
+
+<div class="formula">
+F<sub>α</sub>(s,a;a<sub>T</sub>) = q̂(s,a) − α(a − a<sub>T</sub>)<sup>2</sup>
+</div>
+
+我们既给排序加入相同的 paired-teacher 惩罚，也去掉 student 的显式惩罚，从而形成四格对照。另在连续动作区间上近似求全局最大值，用来检查每种规则离自己的目标最优值还有多远。这个参照优化的是受扰动目标，不能当成真实奖励的 oracle。
+
+下表来自后续重新生成的同一配对 cohort，student 都是 1,200 步。与早期汇报旧表可能有少量末位差异；新对照始终在同一 cohort 内计算。
+
+| 规则 | 显式 teacher 惩罚 | 无误差回报 | 局部 delta = 0.6 | 平滑 sigma = 0.3 |
+|---|---|---:|---:|---:|
+| Student | 无，alpha = 0 | 0.7571 | 0.6476 | 0.6367 |
+| Student | 有，alpha = 1 | 0.6601 | 0.6473 | 0.5946 |
+| 候选排序 | 无，alpha = 0 | 0.9933 | 0.5277 | 0.8189 |
+| 候选排序 | 有，alpha = 1 | 0.7006 | 0.7019 | 0.6283 |
+
+**这里最重要的发现是，teacher 惩罚明显改善了局部高估下的排序结果，但在原预算下没有明确提高 student 的受扰动回报。** Student 的配对罚项效应约为 −0.00034，95% 区间为 [−0.00222, 0.00169]。这不是等价性证明，也不能用排序的保护效果直接解释 student 的稳定性。
+
+### 3.2 去掉 student 惩罚，并延长训练预算
+
+这一轮增加了无显式惩罚 student，并在共同蒸馏初始化上保存 0、300、1,200、6,000、12,000 步轨迹。长预算覆盖无误差、局部 delta = 0.6、平滑 sigma = 0.3；前 1,200 步配对复现，Adam 状态连续保存。
+
+在原始完整评估 cohort 中，无罚项局部 student 的真实回报从 **0.6476 升到 0.6642**，目标差距也缩小了。但它的自身基线降幅从 **0.1094 增到 0.3357**，因为无误差策略进步得更快。
+
+因此，需要同时报告绝对回报和基线降幅。也不能从“全局错误目标可能不好”直接推出“同一个 student 继续训练通常有害”。原来六组代表性预算比较的平均目标和平均真实回报都改善，少数种子的相反变化仍保留。
+
+此外，无罚项情形下已经核对过网络表达能力：同样结构可以表达近似的逐状态常数最优动作。剩余目标差距不能简单归因于网络完全表达不了参照策略。
+
+### 3.3 扫描临界区域，并改变模式间距
+
+这一轮不再只看原来几个误差强度，而是扫描 **11 个 alpha、13 个 delta 和三种模式间距**。完整相图共 429 个 pooled 网格点；student 使用预设切片，共 1,200 个条件，其中 80 个精确复用，1,120 个是新增训练。新几何还重新训练了 40 个 flow 和 40 个蒸馏初始化。
+
+我们从好、坏两个模式中心的目标值比较，得到切换阈值。Teacher 恰在好中心且两个峰分离时，它近似表现为：
+
+<div class="formula">
+临界高估强度 δ<sub>c</sub> ≈ 0.5 + α ×（模式间距）<sup>2</sup>
+</div>
+
+公式对两个中心的比较有精确表达；用于实际连续最优动作或有限候选时，则是需要验证的近似。
+
+固定 alpha = 0.04、状态 0，并以 teacher 在好模式窗口内为条件：
+
+| 模式距离 | 预测中位阈值 | 连续参照的 50% 切换区间 | 排序的 50% 切换区间 |
+|---|---:|---|---|
+| 1.35 | 0.5709 | (0.550, 0.575] | (0.575, 0.600] |
+| 1.80 | 0.6271 | (0.625, 0.650] | (0.625, 0.650] |
+| 2.25 | 0.7003 | (0.700, 0.800] | (0.700, 0.800] |
+
+预测采用各种子等权的阈值分布中位数，没有用观察到的切换结果重新拟合。模式距离变大，跨模式惩罚更强，需要更大的高估才会切换。有限候选可能错过窄峰，因此切换会偏离全局参照。有限预算 student 也没有同步切换。
+
+这使我们得到一项可检验的定量预测，但它还不能直接成为 student 的响应规律。新几何重新拟合了行为模型，也不能声称跨几何只改变了距离。
+
+### 3.4 新增 A：局部优化机制与地形干预
+
+这里的 A 指追加的机制实验，不是早期实施计划的阶段 A。
+
+**第一步是独立动作优化。** 每个评估动作从同一个蒸馏 student 的实际输出出发，单独做 projected gradient ascent 或 Adam，不共享神经网络参数。它是逐输入的机制诊断，不是可泛化策略或等算力算法基准。
+
+在原间距、delta = 0.6、alpha = 0 下，独立 PG（步长 0.005，12,000 步）的回报到约 **0.7071**，并与标量梯度流的局部吸引域模式分类一致；同目标的全局参照回报却只有约 **0.5000**。三种几何中，四组预设独立更新设置在好 teacher 分组里，12,000 步时均未进入坏模式窗口。
+
+这说明，**局部吸引域本身已经足以产生类似的稳定现象，不必完全归因于显式 teacher 惩罚或共享网络。** 但它没有完整解释神经动态：原几何好 teacher 分组中，长预算 student 的坏模式概率达到约 13.23%。
+
+**第二步是地形干预。** 保留好、坏两个中心的评分，并保持坏模式为全局最优，把窄峰地形换成通向坏模式的宽地形。同一初始化的 student 在 300 步检查点，全部评估动作已进入坏模式窗口。12,000 步回报由窄峰下的 **0.6645** 变为宽地形下约 **0.5000**，配对差为 −0.1645，95% 区间为 [−0.1751, −0.1534]。
+
+这支持局部地形的重要性，但干预改变了完整曲线、误差幅度和候选排名，不能写成只改变了梯度的纯因果实验。慢步长 PG 在宽地形下仍可能停留在真实奖励低谷，有限预算与步长也需要单独解释。
+
+### 3.5 新增 C：数据训练后冻结的 critic
+
+C 使用 **10 个固定种子，每状态 100 或 1,000 条嵌套数据，共 20 个 critic**。训练奖励是真实奖励加标准差 0.1 的零均值噪声。Critic 训练 6,000 步后冻结，再进行策略提取，没有人工加入高估峰，也没有按真实回报挑种子或检查点。Flow 仍固定使用原来的完整行为数据，以便只改变 critic 的信息量。
+
+以下为原几何、无显式惩罚条件的平均真实回报：
+
+| 每状态 critic 样本数 | Student，1,200 步 | Student，6,000 步 | 候选排序 | 全局目标参照 |
+|---|---:|---:|---:|---:|
+| 100 | 0.7356 | 0.9124 | 0.9916 | 0.9983 |
+| 1,000 | 0.7374 | 0.9148 | 0.9928 | 0.9996 |
+
+**C 没有复现人工窄峰下的排序崩塌。** 两个数据量下，中心排序都偏向好模式。候选 coverage loss 都约为 0.00678，ranking loss 分别只有约 0.00162 和 0.00041。即使整个动作网格存在拟合误差，也不代表候选之间的排名不可靠。
+
+此时强 teacher 惩罚会限制改进。1,000 条数据、6,000 步时，alpha = 1 的 student 回报为 **0.6829**，相对 alpha = 0 的配对效应为 −0.2320，95% 区间为 [−0.2681, −0.1957]。这针对预设的强罚项，不等于所有 alpha 都无用。
+
+C 因此是适用边界检验，不是“FQL 更稳健”的再次验证。它仍是单步奖励回归，没有增加多步 Bellman 学习或高维控制任务。
+
+### 3.6 补上的分析与验证
+
+除了新训练，我们补了连续目标参照、候选损失分解、逐种子和 teacher 分组、网格加密及保存权重复算。重点不是增加表格数量，而是避免用终点相关性代替机制解释，或将数值求解误差误认为算法差异。
+
+当前共有 31 项单元测试通过。最新报告的 49 组生成估计及区间又从逐种子数据独立复算。正文各批数据的评估规模已标清：原始对照和边界扫描每状态 2,000 组，A 与 C 使用前 256 组；A 为 20 个种子，C 为 10 个。区间都按完整种子进行配对 bootstrap，不能把组内评估样本当成独立种子。
+
+## 4. 为什么 A 和 C 能组成同一条论证？
+
+现在同时使用两种比较：
+
+<div class="formula">
+G = 自己的提取目标参照值 − 方法实际达到的目标值<br>
+ΔJ<sub>ref</sub> = 方法真实回报 − 该目标参照的真实回报
+</div>
+
+G 衡量实现目标的程度；ΔJ<sub>ref</sub> 可以为正，也可以为负。**新报告把后者记为 D。它与早期图表中“两种方法的基线降幅之差”不是同一个指标，读图时需要区分。**
+
+| 条件 | 全局目标指向的动作 | 有限提取的响应 | 对解释的意义 |
+|---|---|---|---|
+| A：窄高估峰，无罚项 | 坏模式，真实回报约 0.5 | 局部优化保留部分好动作，student 约 0.6645 | 没有达到错误全局目标，也可能得到更高真实回报 |
+| A：宽地形，无罚项 | 仍是坏模式，两个中心评分匹配 | Student 接近坏模式，回报约 0.5 | 相同的中心偏好不足以决定有限训练结果 |
+| C：拟合 critic，无罚项 | 真实回报接近 1 的动作 | 排序接近参照，student 仍有优化差距 | 此时未实现目标伴随着未实现的策略改进 |
+
+下面的图把这两个方向放在一起。数据已内嵌在本 Rmd 中，无需读取仓库或重新训练。
+
+```{r paired-trajectories, fig.width=10, fig.height=4.2, fig.cap="A 为 20 个种子、C 为 10 个种子，均使用每状态前 256 组。阴影是逐点 95% 种子 bootstrap 区间。A 的两条曲线都无显式罚项；C 显示有、无罚项及无罚项排序。两面板预算不同，用于解释各自条件内的关系，不作跨条件等算力排名。"}
+# BEGIN_A_TRACK
+a_track <- read.csv(text = "step,narrow,narrow_low,narrow_high,broad,broad_low,broad_high
+0,0.5208984400948266,0.5144473265533347,0.5276454489706165,0.5208984400948266,0.5144473265533347,0.5276454489706165
+300,0.6330907116955636,0.6272681184546617,0.639100042131666,0.49623766965713634,0.4951499817831313,0.49711502322758716
+1200,0.64847241470287,0.6436553158658089,0.6535042484859287,0.499320537153691,0.4989952451472905,0.49958184717066395
+6000,0.6640475743796188,0.6557430438854998,0.6720907681779278,0.4999325016693025,0.4998903963970043,0.49996553209528755
+12000,0.6644556370203739,0.653373587760944,0.675035819872354,0.49997317682702463,0.4999607023323172,0.4999843517024829")
+# END_A_TRACK
+# BEGIN_C_TRACK
+c_track <- read.csv(text = "step,alpha0,alpha0_low,alpha0_high,alpha1,alpha1_low,alpha1_high
+0,0.5192078257303324,0.5113831928772653,0.5274908828123751,0.5192078257303324,0.5113831928772653,0.5274908828123751
+1200,0.7373592088557207,0.7180447879459165,0.7593771479317221,0.6593734404102831,0.6488124196447859,0.669426756232806
+6000,0.9148315659135615,0.8728507679815221,0.9570751139796768,0.6828507980924485,0.6730336812286108,0.6916563788776375")
+# END_C_TRACK
+stopifnot(nrow(a_track) == 5L, nrow(c_track) == 3L)
+blue <- "#075781"; gray <- "#7894A5"; gold <- "#A58A50"
+band <- function(x, y, low, high, color) {
+  polygon(c(x, rev(x)), c(low, rev(high)),
+          col=adjustcolor(color, alpha.f=0.14), border=NA)
+  lines(x, y, col=color, lwd=2)
+  points(x, y, col=color, pch=16, cex=0.75)
+}
+par(mfrow=c(1,2), mar=c(4.4,4.2,2.7,1), family="sans", las=1, cex=0.94)
+plot(a_track$step, a_track$narrow, type="n", ylim=c(0.47,0.72),
+     xlab="Guidance updates", ylab="True return", xaxt="n",
+     main="A: change the landscape", bty="l")
+axis(1, at=c(0,1200,6000,12000), labels=c("0","1.2k","6k","12k"))
+abline(h=0.5, col=gold, lty=3)
+band(a_track$step,a_track$narrow,a_track$narrow_low,a_track$narrow_high,blue)
+band(a_track$step,a_track$broad,a_track$broad_low,a_track$broad_high,gray)
+legend("topleft",c("Narrow critic","Broad critic","Bad-center return"),
+       col=c(blue,gray,gold),lty=c(1,1,3),lwd=c(2,2,1),bty="n",cex=0.84)
+plot(c_track$step,c_track$alpha0,type="n",ylim=c(0.49,1.025),
+     xlab="Guidance updates",ylab="True return",xaxt="n",
+     main="C: frozen fitted critic (1,000/state)",bty="l")
+axis(1,at=c(0,1200,6000),labels=c("0","1.2k","6k"))
+abline(h=0.9928086323101739,col=gold,lty=2)
+band(c_track$step,c_track$alpha0,c_track$alpha0_low,c_track$alpha0_high,blue)
+band(c_track$step,c_track$alpha1,c_track$alpha1_low,c_track$alpha1_high,gray)
+legend("bottomright",c("Student: alpha = 0","Student: alpha = 1","Ranking: alpha = 0"),
+       col=c(blue,gray,gold),lty=c(1,1,2),lwd=c(2,2,1),bty="n",cex=0.84)
+```
+
+A 解释了为什么一个策略可能没有走向被高估的全局目标；C 则说明，这种未充分实现目标的现象不会总是保护策略。当目标本身有用时，它可能限制改进。
+
+这不等于训练越久越差。原有窄峰 student 的平均回报随预算仍在提高，局部吸引域和神经共享参数的动态也不完全相同。我们现在强调的是：**目标准确度、训练进度和真实回报必须一起看。**
+
+## 5. 文章的 RQ、贡献和组织怎样改变？
+
+原始提案主要问：给两种提取方式同一个误差 critic，哪一种从自身基线下降得更多？目前的主问题已经改为：
+
+> **critic 存在误差时，teacher 约束和局部地形如何影响策略提取及其真实回报？**
+>
+> How do teacher regularization and local geometry affect policy extraction and true return under critic error?
+
+对应三项贡献：
+
+1. **目标一致的诊断。** 用四格对照、连续参照和模式间距验证，区分约束改变目标与提取过程实现目标的影响。
+2. **局部优化机制证据。** 用同一初始动作的独立更新和匹配中心评分的地形干预，检验局部吸引域解释，同时保留神经训练的不同响应。
+3. **学习 critic 的边界检验。** 保留 C 中可靠排序和强锚定的代价，说明原始人工误差下的现象并非普遍结论。
+
+正文也按这条证据链重组：背景与 RQ、统一设计与指标、目标偏好及临界边界、A 的机制实验、C 的边界检验与讨论。预算和自身基线降幅仍保留，但不再独占主要贡献。
+
+现有证据适合支持一篇受控机制研究。它没有提出新的 RL 算法，也不能证明完整 FQL 或 IFQL 在一般任务中更优。新增实验 B 没有执行；多步和高维任务也没有增加。
+
+## 6. 当前文件、版本与接下来一起核对的内容
+
+最新报告已经重写并编译，标题为：
+
+> **Flow-Based Policy Extraction under Critic Error: Objectives, Local Geometry, and True Return**
+
+保留 NeurIPS 格式，正文 5 页，参考文献另占 1 页。PDF 逐页检查及 Overleaf 源码包独立编译通过。旧版 PDF 和源码包保留，汇报 slides 与讲稿没有随这次改文更新。
+
+| 内容 | 相对仓库根目录的位置 |
+|---|---|
+| 当前报告 PDF | `output/pdf/Stats219_Final_Report.pdf` |
+| 可上传 Overleaf 的源码包 | `output/Stats219_Final_Report_Overleaf.zip` |
+| LaTeX 正文与构建说明 | `report/main.tex`、`report/README.md` |
+| 原始实验及提案 | `Presentation_Materials/results_summary.md`、`Stats219_FQL_Critic_Robustness_Proposal.md` |
+| 目标匹配、罚项与预算扩展 | `outputs/extraction_v1/`、`outputs/actor_budget_v1/` |
+| 临界区域与新模式间距 | `outputs/critical_region_v1/` |
+| 追加机制 A 与拟合 critic C | `outputs/mechanism_learned_v1/` |
+| 完整中文解释 | `docs/extraction_results.md`、`docs/actor_budget_results.md`、`docs/critical_region_results.md`、`docs/mechanism_learned_results.md` |
+
+**本次同步范围包括临界区域、A/C、12 月 9 日改稿和这份进展说明。** 阅读时请使用本次仓库版本内的 PDF 或 Overleaf 包，并核对报告标题和日期。历史结果说明中的“未推送”记录的是当时的状态，不代表这次同步的文件范围。
+
+接下来建议一起确认三件事：原始实验的动机和结果有没有被准确保留；A 的因果解释是否足够克制；C 的相反结果是否已清楚地放进摘要、贡献和结论。尤其需要保持“真实回报更好”“自身基线降幅更小”“自己的目标优化得更充分”这三个判断的区别。
+
+## 7. 数据来源与使用方式
+
+本文用于队友进展同步，不替代完整实验记录。原始实验基线依据仓库提案和汇报结果说明；后续数值依据当前报告的 `report/generated/mechanism_provenance.json`、`mechanism_check.json` 以及各轮中文结果分析。图中的精确均值和区间来自 `outputs/mechanism_learned_v1/results/summary/intervals.csv`。后续对照使用重新生成且配对的 cohort，没有将历史运行混入新方法差值。
+
+表格主要呈现均值，文中注明的区间均为逐点 95% 种子 bootstrap 区间。图表数据已内嵌：单独转发这个 `.Rmd` 即可在有 `rmarkdown` 和 `knitr` 的 RStudio 中 Knit，无需数据目录。附带 HTML 是包含图片和样式的单文件阅读版，公式使用原生 HTML，不依赖在线 MathJax。

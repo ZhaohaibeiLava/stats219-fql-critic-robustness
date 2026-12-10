@@ -1,0 +1,10 @@
+{
+  "seed_rows": 164480,
+  "mean_rows": 8512,
+  "intervals": 5358,
+  "contrast_rows": 2280,
+  "paired_intervals": 1344,
+  "bootstrap_seed": 2026,
+  "resamples": 10000,
+  "max_original_reference_adjustment": 1.1361356300199077e-11
+}

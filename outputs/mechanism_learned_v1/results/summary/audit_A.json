@@ -1,0 +1,8 @@
+{
+  "independent_trajectories": 76,
+  "actor_snapshots": 100,
+  "stationary_points": 57,
+  "max_root_residual": 1.9109901149925267e-14,
+  "center_scores_matched": true,
+  "initial_actions_exact": true
+}

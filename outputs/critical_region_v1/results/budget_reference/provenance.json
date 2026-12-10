@@ -1,0 +1,9 @@
+{
+  "training_updates": 0,
+  "seed_rows": 600,
+  "intervals": 240,
+  "source": "outputs/actor_budget_v1/results/actor_budget/summary/per_seed.csv",
+  "source_sha256": "adf00443595bd2b7f0d7a4a6edd9dbef48be837e8ea40eee61d0d17a6962e42a",
+  "bootstrap_seed": 2026,
+  "resamples": 10000
+}

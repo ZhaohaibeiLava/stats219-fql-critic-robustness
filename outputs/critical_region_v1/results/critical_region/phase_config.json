@@ -1,0 +1,16 @@
+{
+  "student_config_sha256": "ee2aa31b24d755254cc040ba7d4deb94077dbf85c1715c85c7df73ff9c93044e",
+  "code_sha256": {
+    "scripts/run_critical_phase.py": "0cb55eec9f01ffb34376907da52ef9f61b34153df45dcbaacf5176cf0d66c678",
+    "src/critical_region.py": "e8e817e92dd64e2395e5ff56cda6a7a2da95a2d29e02b3f5feace98ea09d2e7b",
+    "critical_region_config.py": "8bb40d815eeadab3402739af8b7a243d480c877027894d70202845c9fdf98320",
+    "src/extraction.py": "e173c5e8ea85291112b6381c9b009aa96df670a85d9db5b82e382bbd8dd54461",
+    "config.py": "0aaf477656b3f92d405f3733cb4f40ae0b544ad3d821db4ea555bda293e21be4"
+  },
+  "prediction": "center pair with actual paired teacher; no fitted parameters",
+  "primary_accuracy_subset": {
+    "alpha_max": 0.15,
+    "delta_min": 0.45,
+    "delta_max": 0.8
+  }
+}

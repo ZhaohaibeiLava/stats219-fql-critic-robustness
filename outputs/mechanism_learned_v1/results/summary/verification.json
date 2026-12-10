@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-07",
+  "timezone": "America/Los_Angeles",
+  "python": "3.12.13",
+  "numpy": "2.4.4",
+  "torch": "2.10.0",
+  "matplotlib": "3.10.9",
+  "cpu_threads": 1,
+  "tests": 31,
+  "A_complete": true,
+  "C_seeds": 10,
+  "C_critics": 20,
+  "B_run": false,
+  "article_changed": false,
+  "report_pdf_changed": false,
+  "pushed": false,
+  "code_and_analysis_sha256": {
+    "mechanism_config.py": "68008bdb88fa11bb00df00594db39269ad3ff6d4ba8fdd68ca25d5356f9da4d8",
+    "src/mechanism.py": "5744ca87476c4e39e0b3528aca83305f5a4855a27146daa6102109b42c3d2705",
+    "tests/test_mechanism.py": "d5c0ead076358d8d0816fedf73a23a19a700c5a81dfecde5d8299f26a1fee725",
+    "scripts/run_mechanism.py": "dad8eca76d0d10694237052cf3c8a68d4a49f6bfd53e3e35cd8985a4ddecb3da",
+    "scripts/run_learned_critic.py": "7e826e09d0b54565e48c1962c7952324c8d5ae2f5f98106c68b106be58213b40",
+    "scripts/check_mechanism_learned.py": "a9f1f86fc18e42954d728c0f6163ae839768bf5a50475f107d92ddfbbc8f2368",
+    "scripts/analyze_mechanism_learned.py": "0b65ae01a882102ce51936f4af72f17bb371600c3966b69592f861e41cfb87fa",
+    "scripts/analyze_learned_diagnostics.py": "de1c613ee917c7f750b8210d12ab8dcf898e4a384e7398ba78b86d82b28b7e0c",
+    "scripts/check_mechanism_summary.py": "d8eedd75ce46fcfb2528c285f7fa49b5449e25bbc45e551b2825d74a8c6bce05",
+    "docs/mechanism_learned_plan.md": "122a781649cc39e33718587291575e0f3cb53f63e2e7b461690b4b99d7bbbe23",
+    "docs/mechanism_learned_results.md": "eedffcb4185835d9e1b09af18a8a977b51869e699711cbf45edfe669faaf3b67"
+  },
+  "summary_check_sha256": "15dd27a9ab40f7018591d94a56d23686c3212d2f154e2a833163652470565e5d"
+}

@@ -4,6 +4,13 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+/tmp/
+/report/*.aux
+/report/*.fdb_latexmk
+/report/*.fls
+/report/*.log
+/report/*.out
+/report/main.pdf
 
 /midterm/
 /park25f.pdf
@@ -15,6 +22,7 @@ __pycache__/
 
 /output/*
 !/output/Stats219_Final_Report_Overleaf.zip
+!/output/Stats219_Progress_Update_for_Lezhi_2026-12-09.html
 !/output/pdf/
 /output/pdf/*
 !/output/pdf/Stats219_FQL_Implementation_Guide.pdf
@@ -94,3 +102,50 @@ __pycache__/
 !/outputs/actor_budget_v1/figures/actor_budget/*.pdf
 !/outputs/actor_budget_v1/figures/actor_budget/budget_trajectories.png
 !/outputs/actor_budget_v1/figures/actor_budget/solver_penalty_controls.png
+
+# Critical-region follow-up: publishable summaries and figures, not raw arrays/weights.
+!/outputs/critical_region_v1/
+/outputs/critical_region_v1/*
+!/outputs/critical_region_v1/results/
+!/outputs/critical_region_v1/figures/
+/outputs/critical_region_v1/results/*
+!/outputs/critical_region_v1/results/critical_region/
+!/outputs/critical_region_v1/results/budget_reference/
+/outputs/critical_region_v1/results/critical_region/*
+!/outputs/critical_region_v1/results/critical_region/student_config.json
+!/outputs/critical_region_v1/results/critical_region/phase_config.json
+!/outputs/critical_region_v1/results/critical_region/summary/
+/outputs/critical_region_v1/results/critical_region/summary/*
+!/outputs/critical_region_v1/results/critical_region/summary/*.csv
+!/outputs/critical_region_v1/results/critical_region/summary/*.csv.gz
+!/outputs/critical_region_v1/results/critical_region/summary/*.json
+/outputs/critical_region_v1/results/budget_reference/*
+!/outputs/critical_region_v1/results/budget_reference/*.csv
+!/outputs/critical_region_v1/results/budget_reference/*.json
+/outputs/critical_region_v1/figures/*
+!/outputs/critical_region_v1/figures/critical_region/
+!/outputs/critical_region_v1/figures/budget_reference/
+/outputs/critical_region_v1/figures/*/*
+!/outputs/critical_region_v1/figures/*/*.pdf
+!/outputs/critical_region_v1/figures/*/*.png
+
+# A/C follow-up: curated tables and plots, with raw inputs/checkpoints regenerated.
+!/outputs/mechanism_learned_v1/
+/outputs/mechanism_learned_v1/*
+!/outputs/mechanism_learned_v1/results/
+!/outputs/mechanism_learned_v1/figures/
+/outputs/mechanism_learned_v1/results/*
+!/outputs/mechanism_learned_v1/results/mechanism/
+!/outputs/mechanism_learned_v1/results/learned_critic/
+!/outputs/mechanism_learned_v1/results/summary/
+/outputs/mechanism_learned_v1/results/mechanism/*
+!/outputs/mechanism_learned_v1/results/mechanism/config.json
+/outputs/mechanism_learned_v1/results/learned_critic/*
+!/outputs/mechanism_learned_v1/results/learned_critic/config.json
+/outputs/mechanism_learned_v1/results/summary/*
+!/outputs/mechanism_learned_v1/results/summary/*.csv
+!/outputs/mechanism_learned_v1/results/summary/*.csv.gz
+!/outputs/mechanism_learned_v1/results/summary/*.json
+/outputs/mechanism_learned_v1/figures/*
+!/outputs/mechanism_learned_v1/figures/*.png
+!/outputs/mechanism_learned_v1/figures/*.pdf

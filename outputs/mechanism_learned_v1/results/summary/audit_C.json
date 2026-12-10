@@ -1,0 +1,11 @@
+{
+  "seeds": 10,
+  "learned_critics": 20,
+  "actor_snapshots": 120,
+  "max_certificate": 1.894887329004125e-06,
+  "max_resolution_objective_improvement": 5.5344617777564054e-14,
+  "reference_mode_resolution_changes": 0,
+  "max_saved_gap_difference": 0.0,
+  "frozen_weight_hashes": true,
+  "nested_data_and_noise": true
+}

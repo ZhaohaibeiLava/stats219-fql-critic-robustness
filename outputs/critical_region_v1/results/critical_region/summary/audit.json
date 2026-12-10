@@ -1,0 +1,11 @@
+{
+  "phase_cells": 429,
+  "seed_rows": 220320,
+  "mean_cells": 11016,
+  "contrast_intervals": 324,
+  "boundary_rows": 3960,
+  "max_certificate": 2.3022294044494628e-07,
+  "max_mean_true_resolution_change": 4.166695039187114e-06,
+  "mode_resolution_changes": 3,
+  "nonmonotone_boundary_paths": 0
+}
